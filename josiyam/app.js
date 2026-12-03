@@ -862,6 +862,7 @@
   const LV_COL = { good: '#34A884', mixed: '#8E8AA3', tough: '#DE6B35' };
   const PL_COL = { Sun: '#F2B45A', Moon: '#D9DCF2', Mars: '#F08A73', Mercury: '#7FD3A8', Jupiter: '#EBCB62', Venus: '#F2B8D6', Saturn: '#8FA2F0', Rahu: '#A9A4BC', Ketu: '#C9A585' };
   const INK_ON_FILL = '#0B0D17';
+  const PAST_YEARS = 3; // scored years shown before the current one
   const fctx = () => ({ fmtDate, nowMs: Date.now() });
   let measureCtx = null;
   function textW(str, px) {
@@ -872,11 +873,15 @@
   function ensureFuture() {
     if (!FU || !state.chart) return null;
     if (!state.future || state.future.chartRef !== state.chart) {
-      const F = FU.compute(state.chart, { startYear: new Date().getFullYear(), years: 12, gender: state.input.gender, nowMs: Date.now() });
+      const cy = new Date().getFullYear();
+      const by = new Date(state.chart.dasha.birthMs).getUTCFullYear();
+      const past = Math.max(0, Math.min(PAST_YEARS, cy - by));
+      const F = FU.compute(state.chart, { startYear: cy - past, years: past + 12, gender: state.input.gender, nowMs: Date.now() });
       F.chartRef = state.chart;
+      F.past = past;
       state.future = F;
     }
-    if (state.fyear == null) state.fyear = new Date().getMonth() <= 8 ? 0 : 1;
+    if (state.fyear == null) state.fyear = state.future.past + (new Date().getMonth() <= 8 ? 0 : 1);
     return state.future;
   }
   function renderFuture(animate) {
@@ -892,12 +897,18 @@
   function lvWord(lv) { return L(K.future.ui.levels[lv]); }
   function renderYears(F) {
     const host = $('#ychips');
+    host.style.setProperty('--n', F.years.length);
     host.innerHTML = F.years.map((y, i) => {
       const lv = FU.levelOf(y.overall);
-      return `<button type="button" role="tab" class="ychip lv-${lv}" data-y="${i}" aria-selected="${i === state.fyear}" tabindex="${i === state.fyear ? 0 : -1}" style="--v:${y.overall};--c:${LV_COL[lv]}">` +
+      const past = i < F.past;
+      return `<button type="button" role="tab" class="ychip lv-${lv}${past ? ' past' : ''}"${past ? ` title="${esc(L(K.future.ui.pastYear))}"` : ''} data-y="${i}" aria-selected="${i === state.fyear}" tabindex="${i === state.fyear ? 0 : -1}" style="--v:${y.overall};--c:${LV_COL[lv]}">` +
         `<span class="yr">${y.year}</span><span class="yring" aria-hidden="true"><b>${y.overall}</b></span><span class="ylv">${esc(lvWord(lv))}</span></button>`;
     }).join('');
-    requestAnimationFrame(() => MO && MO.indicator(host, $('#ychips [aria-selected="true"]')));
+    requestAnimationFrame(() => {
+      const on = $('#ychips [aria-selected="true"]');
+      if (MO) MO.indicator(host, on);
+      if (on && host.scrollWidth > host.clientWidth) host.scrollLeft = Math.max(0, on.offsetLeft - host.offsetLeft - 8 - (F.past ? on.offsetWidth + 8 : 0));
+    });
   }
   function setYear(i, focus) {
     if (i === state.fyear || !state.future) return;
@@ -959,6 +970,10 @@
     const area = `${line} L${pts[pts.length - 1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base} Z`;
     let g = '';
     for (const v of [0, 25, 50, 75, 100]) g += `<line class="gl${v === 50 ? ' mid' : ''}" x1="${ml}" x2="${ml + iw}" y1="${Yv(v)}" y2="${Yv(v)}"/><text class="ytk" x="${ml - 6}" y="${Yv(v) + 3.5}">${v}</text>`;
+    if (F.past) {
+      const xp = X(Date.UTC(F.years[F.past].year, 0, 1));
+      g += `<rect class="fpast" x="${ml}" y="${mt}" width="${(xp - ml).toFixed(1)}" height="${plotH}"/><text class="fpastL" x="${(ml + 6).toFixed(1)}" y="${mt + 12}">${esc(L(K.future.ui.pastTag))}</text>`;
+    }
     const sel = F.years[state.fyear];
     const ys0 = X(Date.UTC(sel.year, 0, 1)), ys1 = X(Date.UTC(sel.year + 1, 0, 1));
     g += `<rect class="ysel" x="${ys0.toFixed(1)}" y="${mt}" width="${(ys1 - ys0).toFixed(1)}" height="${plotH}" rx="4"/>`;
@@ -1042,7 +1057,7 @@
   }
   function renderFTable(F) {
     const keys = FU.AREA_KEYS;
-    $('#ftable').innerHTML = `<thead><tr><th scope="col">${esc(L(K.future.ui.thYear))}</th><th scope="col">${esc(L(K.future.ui.overall))}</th>${keys.map((k) => `<th scope="col">${esc(L(K.future.area[k].name))}</th>`).join('')}</tr></thead><tbody>${F.years.map((y) => `<tr><th scope="row">${y.year}</th><td>${y.overall} · ${esc(lvWord(FU.levelOf(y.overall)))}</td>${keys.map((k) => `<td>${y.areas[k]} · ${esc(lvWord(FU.levelOf(y.areas[k])))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    $('#ftable').innerHTML = `<thead><tr><th scope="col">${esc(L(K.future.ui.thYear))}</th><th scope="col">${esc(L(K.future.ui.overall))}</th>${keys.map((k) => `<th scope="col">${esc(L(K.future.area[k].name))}</th>`).join('')}</tr></thead><tbody>${F.years.map((y, i) => `<tr${i < F.past ? ' class="past"' : ''}><th scope="row">${y.year}${i < F.past ? ` <small>· ${esc(L(K.future.ui.pastTag))}</small>` : ''}</th><td>${y.overall} · ${esc(lvWord(FU.levelOf(y.overall)))}</td>${keys.map((k) => `<td>${y.areas[k]} · ${esc(lvWord(FU.levelOf(y.areas[k])))}</td>`).join('')}</tr>`).join('')}</tbody>`;
   }
   function renderBhuktis(F) {
     const now = Date.now();

@@ -628,8 +628,15 @@ html.intro .nav { animation: fadeUp .7s var(--ease) both; }
 .fc-tip { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 2px; min-width: 180px; max-width: 300px; padding: 9px 12px; border-radius: 10px; pointer-events: none; background: rgba(10, 12, 26, .95); border: 1px solid rgba(212, 175, 55, .3); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
 .fc-tip .tv { font-size: 20px; line-height: 1.1; color: var(--ink); }
 
-.ychips { display: grid; grid-template-columns: repeat(12, minmax(72px, 1fr)); gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 12px; scrollbar-width: thin; }
+.ychips { display: grid; grid-template-columns: repeat(var(--n, 12), minmax(66px, 1fr)); gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 12px; scrollbar-width: thin; }
 .ychip { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 6px 9px; border-radius: 16px; border: 1px solid rgba(212, 175, 55, .14); background: rgba(19, 22, 46, .45); color: var(--ink2); cursor: pointer; transition: transform .3s var(--ease), background .3s; }
+.ychip.past { border-style: dashed; background: rgba(19, 22, 46, .25); }
+.ychip.past .yr { color: var(--ink2); }
+.ychip.past .yring { opacity: .78; }
+.ftable tr.past th, .ftable tr.past td { opacity: .72; }
+.ftable tr.past small { font-weight: 500; color: var(--ink2); }
+.fsvg .fpast { fill: rgba(255, 255, 255, .035); }
+.fsvg .fpastL { fill: var(--ink2); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 .ychip:hover { transform: translateY(-2px); background: rgba(212, 175, 55, .06); }
 .ychip .yr { font-size: 13.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .ychip[aria-selected="true"] .yr { color: var(--gold2); }
@@ -749,7 +756,7 @@ html[lang="ta"] .bk-body .subT { text-transform: none; letter-spacing: 0; }
 .bk .btable { width: 100%; margin: 0 0 6px; }
 
 @media (max-width: 640px) {
-  .ychips { grid-template-columns: repeat(12, 74px); }
+  .ychips { grid-template-columns: repeat(var(--n, 12), 74px); }
   .fchart { padding: 14px 10px 6px; }
   .bk .md-d { justify-content: flex-start; }
 }
