@@ -22,7 +22,8 @@ Deployed via Netlify → add your Netlify URL here.
   batting game, **Guest Rush** (`/guest-rush/`), a 3D homestay game, and
   **Rally Point** (`/bm/`), a 3D badminton game, **Final Whistle**
   (`/football/`), a 3D football game on a futsal court or in a stadium, and **Sunset Spike**
-  (`/volleyball/`), a 3D beach volleyball game — see below.
+  (`/volleyball/`), a 3D beach volleyball game, and **One Breath** (`/sniper/`),
+  a 3D sniper game — see below.
 
 ## Adding Property Photos
 
@@ -576,6 +577,29 @@ Interactive fraction lessons: `index.html`, `fractions.css`, `fractions.js`
   `~/thudinest-assets/fractions` (`tests/ui.mjs` fuzzes the solver against exact
   arithmetic, answers 480 practice questions, checks phone overflow).
 
+## One Breath (`/sniper/`)
+
+3D sniper game (desert outpost seen from a ridge). Plain ES modules, three.js
+r186 bundled in `vendor/three.js`, about 31 MB on first load.
+
+- Six contracts with three stars each, plus **Last Stand** (endless waves, pick
+  one of three perks after each wave). Cash buys rifle upgrades in the Armory.
+- Bullets have travel time, drop and wind drift; the scope is zeroed at 100 m.
+  Enemies fire back (duck on the red marker); long or last kills get a
+  slow-motion bullet camera.
+- Desktop: mouse to aim, right-click scope, wheel zoom, click fire, Shift hold
+  breath, C duck, R reload, T thermal, M sound, Esc pause. Phones get on-screen
+  buttons.
+- `js/sim.js` is the rules and ballistics with no graphics (runs in Node);
+  `js/game.js` ties it to `world.js`, `actors.js`, `fx.js`, `post.js`, `audio.js`.
+- Progress is kept in localStorage (`onebreath.v1`). `?debug` exposes
+  `window.__ob` for tests.
+- Models, textures and skies are CC0 from Poly Haven; sounds are CC0 from
+  Freesound (`CREDITS.txt`); characters are Mixamo.
+- Bump `?v=N` on every script URL and import when releasing (Cloudflare caches
+  JS for 4 hours).
+- Asset pipeline and tests live outside the repo in `~/thudinest-assets/sniper`.
+
 ## Files
 
 ```
@@ -585,6 +609,7 @@ cricket/        ← Floodlit Over 3D cricket game (one page + voice/ commentary 
 guest-rush/     ← Guest Rush 3D homestay game (one self-contained page)
 bm/             ← Rally Point 3D badminton (page, js/sim.js + js/game.js, vendor/three.js, players/)
 volleyball/     ← Sunset Spike 3D beach volleyball (page, js/sim.js + js/game.js, og.jpg)
+sniper/         ← One Breath 3D sniper (page, js/, vendor/three.js, assets/, sfx/, cover.jpg)
 fractions/      ← Fraction Workshop: interactive fraction lessons, calculator and practice
 josiyam/        ← Thudinest Josiyam: South Indian Jathagam in English/Tamil (engine, knowledge base, data/cities.json)
 images/         ← add your property photos here
