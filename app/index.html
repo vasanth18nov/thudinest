@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thudinest · Guest app</title>
+<meta name="description" content="Your guide to Thudi Nest No. 2, Thudiyalur, Coimbatore: check in, house guide, places nearby and games.">
+<meta name="theme-color" content="#04080c">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/fraunces.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:100 900;font-display:swap;src:url(/fonts/fraunces-italic.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/instrument-sans.woff2) format('woff2')}
+
+:root{
+  --bg:#04080c; --bg2:#0a141b; --line:rgba(214,232,255,.09); --line2:rgba(214,232,255,.16);
+  --ink:#eef3f1; --mute:#8fa3a6; --dim:#5d7175;
+  --aqua:#46d6c3; --gold:#f0c36a; --cobalt:#3e56dd; --jade:#2fd4a0; --sky:#56cce6; --rose:#ff9cc2;
+  --serif:'Fraunces',Georgia,serif; --sans:'Instrument Sans',system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg);color-scheme:dark}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);min-height:100dvh;overflow-x:hidden;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* atmosphere: feather eye glows that drift with the active tab */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.sky i:nth-child(1){width:70vmax;height:70vmax;left:-30vmax;top:-34vmax;background:radial-gradient(circle,#123d3a 0,transparent 65%)}
+.sky i:nth-child(2){width:60vmax;height:60vmax;right:-34vmax;top:30vh;background:radial-gradient(circle,#1a2580 0,transparent 62%);opacity:.45}
+.sky i:nth-child(3){width:40vmax;height:40vmax;left:10vw;bottom:-26vmax;background:radial-gradient(circle,#4a3510 0,transparent 60%);opacity:.4}
+body[data-tab="guide"] .sky i:nth-child(1){transform:translate(20vw,10vh)}
+body[data-tab="explore"] .sky i:nth-child(2){transform:translate(-30vw,-20vh)}
+body[data-tab="play"] .sky i:nth-child(3){transform:translate(20vw,-30vh) scale(1.3)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.06;background:url(/images/grain.png);mix-blend-mode:overlay}
+
+main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:calc(18px + var(--safe-t)) 20px calc(120px + var(--safe-b))}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:36px}
+.brand b{font-family:var(--serif);font-weight:600;font-size:19px;letter-spacing:.01em}
+.brand b em{font-style:italic;font-weight:400;color:var(--aqua)}
+.clock{font-size:12px;color:var(--mute);text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}
+.clock strong{display:block;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:.02em}
+
+/* views */
+.view{display:none;animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.view.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.view > *{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.view > *:nth-child(2){animation-delay:.05s}.view > *:nth-child(3){animation-delay:.1s}
+.view > *:nth-child(4){animation-delay:.15s}.view > *:nth-child(5){animation-delay:.2s}
+.view > *:nth-child(n+6){animation-delay:.25s}
+
+.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--aqua);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.kicker:before{content:"";width:18px;height:1px;background:currentColor}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(40px,11vw,54px);line-height:.98;letter-spacing:-.02em;margin-bottom:14px}
+h1 em{font-style:italic;font-weight:400;color:var(--gold)}
+h2{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.01em;margin:38px 0 14px;line-height:1.1}
+h2 em{font-style:italic;color:var(--aqua)}
+.lede{color:var(--mute);font-size:16px;max-width:36ch}
+
+/* the key: a stay pass shaped like a room key tag */
+.key{position:relative;margin:26px 0 10px;border-radius:26px;padding:22px 22px 20px;overflow:hidden;
+  background:linear-gradient(150deg,#0f2a2c 0%,#0b1620 45%,#121a44 100%);border:1px solid var(--line2);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
+.key:before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,#56cce6 0 18%,#2fd4a0 19% 30%,#e6b45a 31% 40%,transparent 41%);opacity:.18}
+.key .hole{position:absolute;top:22px;right:22px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 0 0 3px rgba(240,195,106,.35)}
+.key small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.key .name{font-family:var(--serif);font-size:28px;font-weight:500;margin:4px 0 18px;line-height:1}
+.key .name em{font-style:italic;color:var(--gold);font-weight:400}
+.times{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:16px 0;border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2)}
+.times div:last-child{text-align:right}
+.times b{display:block;font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:-.01em;line-height:1.1}
+.times .arrow{color:var(--gold);font-size:20px}
+.wifi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px}
+.wifi .net{min-width:0}
+.wifi .net b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wifi .net span{font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:999px;font-size:13px;font-weight:600;
+  background:rgba(70,214,195,.12);color:var(--aqua);border:1px solid rgba(70,214,195,.28);white-space:nowrap;transition:transform .15s}
+.chip:active{transform:scale(.95)}
+.chip.gold{background:rgba(240,195,106,.12);color:var(--gold);border-color:rgba(240,195,106,.3)}
+
+/* quick actions */
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.q{display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:16px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);transition:transform .15s,border-color .2s}
+.q:active{transform:scale(.96)}
+.q svg{width:26px;height:26px}
+.q span{font-size:13px;font-weight:600;line-height:1.2}
+.q small{display:block;font-weight:400;color:var(--mute);font-size:11.5px;margin-top:2px}
+
+/* list cards */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:6px 18px}
+.row{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--bg);background:var(--gold)}
+.row .ic{flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--aqua)}
+.row .ic svg{width:22px;height:22px}
+.row b{display:block;font-weight:600;font-size:15.5px;margin-bottom:2px}
+.row p{color:var(--mute);font-size:14px}
+.row a.inline{color:var(--aqua);font-weight:600;font-size:14px;display:inline-block;margin-top:6px}
+
+/* checklist */
+.check{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.check:last-child{border-bottom:0}
+.check .box{flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line2);display:grid;place-items:center;transition:.2s}
+.check .box svg{width:14px;height:14px;opacity:0;transform:scale(.4);transition:.2s;color:var(--bg)}
+.check.done .box{background:var(--jade);border-color:var(--jade)}
+.check.done .box svg{opacity:1;transform:none}
+.check.done span{color:var(--dim);text-decoration:line-through}
+.progress{height:4px;border-radius:4px;background:var(--line);margin:14px 0 4px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--gold));transition:width .4s}
+
+/* explore */
+.seg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:22px -20px 18px;padding:0 20px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;padding:10px 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:600;color:var(--mute);transition:.2s}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.places{display:grid;gap:10px}
+.place{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);transition:transform .15s}
+.place:active{transform:scale(.98)}
+.place .em{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--tint,rgba(70,214,195,.1))}
+.place b{display:block;font-size:15.5px;font-weight:600;line-height:1.25}
+.place p{font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}
+.place .go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);color:var(--aqua)}
+.place .go svg{width:16px;height:16px}
+.note{font-size:12.5px;color:var(--dim);margin-top:14px}
+
+/* play */
+.hub{position:relative;display:block;margin-top:24px;border-radius:26px;overflow:hidden;padding:26px 22px;min-height:190px;
+  background:radial-gradient(120% 90% at 100% 0%,#3e56dd 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#0f5d54 0%,transparent 60%),#0b1220;border:1px solid var(--line2)}
+.hub .big{font-family:var(--serif);font-size:84px;line-height:.8;font-weight:300;letter-spacing:-.04em}
+.hub .big em{font-style:italic;color:var(--gold);font-size:.5em;letter-spacing:0;margin-left:6px}
+.hub p{color:#c6d3e6;max-width:24ch;margin-top:10px;font-size:15px}
+.hub .chip{margin-top:18px;background:var(--ink);color:var(--bg);border:0}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.game{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;transition:transform .15s}
+.game:active{transform:scale(.97)}
+.game img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.game:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(4,8,12,.92))}
+.game .glyph{position:absolute;top:14px;left:14px;font-size:34px;z-index:1}
+.game b,.game small{position:relative;z-index:1}
+.game b{font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.05}
+.game small{color:var(--mute);font-size:12px;margin-top:3px}
+.game.plain{background:linear-gradient(160deg,var(--c1),var(--c2))}
+.game.plain:after{background:linear-gradient(180deg,transparent 45%,rgba(4,8,12,.6))}
+
+/* help */
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sos a{padding:16px;border-radius:20px;border:1px solid rgba(255,120,120,.25);background:rgba(255,90,90,.07)}
+.sos b{display:block;font-family:var(--serif);font-size:30px;font-weight:400;color:#ff9b8f;line-height:1}
+.sos span{font-size:13px;color:var(--mute)}
+.review{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px;padding:18px;border-radius:22px;background:linear-gradient(120deg,rgba(240,195,106,.16),rgba(240,195,106,.04));border:1px solid rgba(240,195,106,.25)}
+.review b{font-family:var(--serif);font-size:20px;font-weight:400}
+.review b em{color:var(--gold)}
+.review p{font-size:13px;color:var(--mute)}
+.foot{margin-top:40px;text-align:center;font-size:12px;color:var(--dim)}
+.foot a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+
+/* bottom tab bar */
+.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));width:min(calc(100% - 28px),420px);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:24px;
+  background:rgba(12,20,27,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid var(--line2);box-shadow:0 20px 40px -12px rgba(0,0,0,.7)}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;border-radius:18px;font-size:11px;font-weight:600;color:var(--dim);transition:color .25s}
+.tabs a svg{width:22px;height:22px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tabs a.on{color:var(--ink);background:rgba(214,232,255,.07)}
+.tabs a.on svg{transform:translateY(-2px);color:var(--aqua)}
+
+.toast{position:fixed;z-index:9;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;transition:.3s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.offline{display:none;margin-bottom:16px;padding:10px 14px;border-radius:14px;font-size:13px;background:rgba(240,195,106,.1);color:var(--gold);border:1px solid rgba(240,195,106,.25)}
+body.is-offline .offline{display:block}
+
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="stay">
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.3 11.7 8.2-8.2M17 6l2.5 2.5M14.5 8.5 16.5 10.5"/></g></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></g></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.6a2.5 2.5 0 0 1-4.4 1L15 15H9l-1.7 2.6a2.5 2.5 0 0 1-4.4-1L2.1 13A5 5 0 0 1 7 7Z"/><path d="M7 10v3M5.5 11.5h3"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="18" cy="12.5" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3zM7 19v1.5M17 19v1.5M5 11h14"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></g></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14a4.5 4.5 0 0 1 4.5 4.5"/></g></symbol>
+  <symbol id="i-road" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 3 4 21M17 3l3 18M12 4v3M12 10.5v3M12 17v3"/></g></symbol>
+  <symbol id="i-desk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20M9 15l-1 4M15 15l1 4"/></g></symbol>
+</svg>
+
+<main>
+  <header class="top">
+    <a class="brand" href="#stay" aria-label="Thudinest home">
+      <svg viewBox="-4 0 40 40" aria-hidden="true"><defs><radialGradient id="e" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#8f9bff"/><stop offset=".5" stop-color="#3e56dd"/><stop offset="1" stop-color="#1a2580"/></radialGradient><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c8dc"/><stop offset=".55" stop-color="#1a6fc4"/><stop offset="1" stop-color="#1c2f80"/></linearGradient></defs><g transform="rotate(20 16 20)"><path d="M16 1.5C25.5 4.5 27.5 15 23.5 22.5 21.6 26 18.6 28 16 30 13.4 28 10.4 26 8.5 22.5 4.5 15 6.5 4.5 16 1.5Z" fill="url(#v)"/><ellipse cx="16" cy="13" rx="7.6" ry="8.6" fill="#e6b45a"/><ellipse cx="16" cy="13.4" rx="6" ry="6.9" fill="#2fd4a0"/><ellipse cx="16" cy="13.8" rx="4.4" ry="5.2" fill="#56cce6"/><path d="M16 10.2c2.4-1.4 4.2.6 3.4 3.1-.6 1.9-2.3 3.4-3.4 4.6-1.1-1.2-2.8-2.7-3.4-4.6-.8-2.5 1-4.5 3.4-3.1Z" fill="url(#e)"/><path d="M16 21v18" stroke="#d8e4ff" stroke-width="1.1" stroke-linecap="round"/></g></svg>
+      <b>Thudi<em>nest</em></b>
+    </a>
+    <div class="clock"><strong id="clock">--:--</strong>Coimbatore</div>
+  </header>
+
+  <div class="offline">You're offline. The house guide still works; maps and games need data.</div>
+
+  <!-- ============ STAY ============ -->
+  <section class="view on" id="v-stay">
+    <div class="kicker" id="greet">Welcome</div>
+    <h1>Your nest on <em>MTP Road.</em></h1>
+    <p class="lede">Everything for your stay at Thudi Nest No. 2, in one place. Works offline too.</p>
+
+    <div class="key">
+      <span class="hole"></span>
+      <small>Room key</small>
+      <div class="name">Thudi Nest <em>No. 2</em></div>
+      <div class="times">
+        <div><small>Check in</small><b data-c="checkIn"></b></div>
+        <div class="arrow">→</div>
+        <div><small>Check out</small><b data-c="checkOut"></b></div>
+      </div>
+      <div class="wifi">
+        <div class="net"><small>Wi&#8288;Fi</small><b data-c="wifiName"></b><span id="wifiHint"></span></div>
+        <button class="chip" id="copyWifi" hidden>Copy password</button>
+      </div>
+    </div>
+
+    <div class="quick">
+      <a class="q" id="waHost" target="_blank" rel="noopener"><svg style="color:#3ddc84"><use href="#i-wa"/></svg><span>Message<small>your host</small></span></a>
+      <a class="q" id="mapHome" target="_blank" rel="noopener"><svg style="color:var(--gold)"><use href="#i-pin"/></svg><span>Directions<small>to the nest</small></span></a>
+      <a class="q" href="#guide"><svg style="color:var(--sky)"><use href="#i-key"/></svg><span>House<small>guide</small></span></a>
+    </div>
+
+    <h2>In an <em>emergency</em></h2>
+    <div class="sos">
+      <a href="tel:112"><b>112</b><span>Police, fire, all emergencies</span></a>
+      <a href="tel:108"><b>108</b><span>Ambulance</span></a>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><span class="ic"><svg><use href="#i-pin"/></svg></span><div><b>VG Hospital is close by</b><p>On MTP Road, a short drive from the nest.</p><a class="inline" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=VG+Hospital+Coimbatore">Open in Maps ↗</a></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-wa"/></svg></span><div><b>Your hosts</b><p id="hostList"></p></div></div>
+    </div>
+
+    <div class="review">
+      <div><b>Loved the <em>stay?</em></b><p>A review on Airbnb helps us a lot.</p></div>
+      <a class="chip gold" href="https://airbnb.com/h/thudinest" target="_blank" rel="noopener">Review</a>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section class="view" id="v-guide">
+    <div class="kicker">House guide</div>
+    <h1>Small home, <em>easy stay.</em></h1>
+    <p class="lede">A compact two level container home with a bedroom, attached bathroom, living area and kitchenette.</p>
+
+    <h2>Getting <em>in</em></h2>
+    <div class="card">
+      <div class="row"><span class="n">1</span><div><b>Find us on MTP Road</b><p>Poombuhar Nagar, Thudiyalur, Coimbatore. Right on the main road, easy to spot.</p><a class="inline" id="mapHome2" target="_blank" rel="noopener">Directions ↗</a></div></div>
+      <div class="row"><span class="n">2</span><div><b>Park for free</b><p data-c="parking"></p></div></div>
+      <div class="row"><span class="n">3</span><div><b>Let yourself in</b><p data-c="entry"></p></div></div>
+      <div class="row"><span class="n">4</span><div><b>Settle in</b><p>Towels, soap and drinking water are ready for you.</p></div></div>
+    </div>
+
+    <h2>The <em>space</em></h2>
+    <div class="card">
+      <div class="row"><span class="ic"><svg><use href="#i-bed"/></svg></span><div><b>Bedroom and attached bathroom</b><p>The home sleeps two.</p></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-desk"/></svg></span><div><b>Work desk by the window</b><p>Free WiFi, good for a few days of work.</p></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-key"/></svg></span><div><b>Basic kitchenette</b><p data-c="kitchen"></p></div></div>
+    </div>
+
+    <h2>House <em>rules</em></h2>
+    <div class="card" id="rules"></div>
+
+    <h2>Before you <em>leave</em></h2>
+    <div class="progress"><i id="prog"></i></div>
+    <div class="card" id="checkout"></div>
+  </section>
+
+  <!-- ============ EXPLORE ============ -->
+  <section class="view" id="v-explore">
+    <div class="kicker">Around Kovai</div>
+    <h1>Go out, <em>come back hungry.</em></h1>
+    <p class="lede">Food, temples and the Nilgiri hills, all reachable from Thudiyalur. Tap a place to open it in Maps.</p>
+    <div class="seg" id="seg"></div>
+    <div class="places" id="places"></div>
+    <p class="note">Timings and entry rules change, so check before you set out.</p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section class="view" id="v-play">
+    <div class="kicker">Games</div>
+    <h1>Rainy day? <em>Play.</em></h1>
+    <p class="lede">Free games that run right here. No downloads, no accounts.</p>
+    <a class="hub" href="/#games">
+      <div class="big">24<em>games</em></div>
+      <p>Rummy, Carrom, Kovai Quiz, Chess, 2048 and the whole hub.</p>
+      <span class="chip">Open hub</span>
+    </a>
+    <h2>Jump straight <em>in</em></h2>
+    <div class="games" id="games"></div>
+  </section>
+
+  <p class="foot">Thudi Nest No. 2 · Thudiyalur, Coimbatore<br><a href="/privacy/">Privacy</a> · <a href="/">thudinest.com</a></p>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#stay" data-t="stay"><svg><use href="#i-key"/></svg>Stay</a>
+  <a href="#guide" data-t="guide"><svg><use href="#i-book"/></svg>Guide</a>
+  <a href="#explore" data-t="explore"><svg><use href="#i-compass"/></svg>Explore</a>
+  <a href="#play" data-t="play"><svg><use href="#i-play"/></svg>Play</a>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   EDIT YOUR STAY DETAILS HERE
+   Everything a guest sees about times, WiFi and entry lives
+   in this one object, so you never need to touch the layout.
+   ========================================================= */
+const STAY = {
+  checkIn:  "2:00 PM",                 // TODO confirm
+  checkOut: "11:00 AM",                // TODO confirm
+  wifiName: "Thudinest",               // TODO your network name
+  wifiPassword: "",                    // leave empty to keep it off the internet
+  wifiHint: "Password is on the card inside the home",
+  parking:  "Free parking right at the home.",
+  entry:    "We'll send your entry details on WhatsApp before you arrive.",
+  kitchen:  "Basic kitchen amenities for a simple meal or a cup of tea.",
+  hosts: [                             // first one gets the Message button
+    { name: "Host", wa: "917092713486" },
+    { name: "Host", wa: "919698026106" },
+    { name: "Host", wa: "601161165161" }
+  ],
+  mapLink: "https://maps.app.goo.gl/fMXQTSyXF2Dv6c4P7",
+  rules: [
+    ["i-moon",   "Quiet hours after 10 PM", "So everyone around sleeps well."],
+    ["i-people", "Up to 2 guests", "Unmarried couples are not allowed to stay."],
+    ["i-road",   "On the main road", "There may be some light traffic noise."]
+  ],
+  checkout: [
+    "Switch off the lights, fans and AC",
+    "Turn off all the taps",
+    "Put used towels in the bathroom",
+    "Take your chargers and bags",
+    "Leave the keys as your host asked",
+    "Send your host a quick WhatsApp"
+  ]
+};
+
+const PLACES = {
+  "Temples": [
+    ["🛕","Marudhamalai Murugan Temple","Hilltop temple on the city's western edge, best early morning.","Marudhamalai Murugan Temple","#4a3510"],
+    ["🔱","Adiyogi, Isha Yoga Center","The giant Shiva bust at the foot of the Velliangiri hills. Go for sunset.","Adiyogi Shiva Statue Coimbatore","#1a2580"],
+    ["🪔","Perur Pateeswarar Temple","Ancient Shiva temple known for its carved stone pillars.","Perur Pateeswarar Temple","#3b2b0a"],
+    ["🐘","Eachanari Vinayagar Temple","Big Vinayagar temple on the Pollachi road.","Eachanari Vinayagar Temple","#35152a"]
+  ],
+  "Food": [
+    ["🥞","South Indian breakfast","Idli, dosa, pongal and filter coffee nearby.","South Indian breakfast near Thudiyalur Coimbatore","#3b2b0a"],
+    ["🍛","Biryani and meals","Kongu style meals and biryani around MTP Road.","biryani near Thudiyalur Coimbatore","#35152a"],
+    ["🥐","Bakeries","Puffs, cakes and evening snacks.","bakery near Thudiyalur Coimbatore","#123d3a"],
+    ["🛒","Groceries","Water, milk, fruit and supplies.","supermarket near Thudiyalur Coimbatore","#1a2580"]
+  ],
+  "Hills": [
+    ["⛰️","Ooty","The queen of hill stations, up the ghat road.","Ooty","#123d3a"],
+    ["🍃","Coonoor","Tea gardens and viewpoints, a little closer than Ooty.","Coonoor","#0f5d54"],
+    ["🚂","Nilgiri Mountain Railway","The toy train starts at Mettupalayam. Book early.","Mettupalayam Railway Station","#3b2b0a"],
+    ["💧","Kovai Kutralam Falls","Forest waterfall near Siruvani. Check opening days.","Kovai Kutralam Falls","#1a2580"],
+    ["🌊","Black Thunder","Water theme park near Mettupalayam, up MTP Road.","Black Thunder Mettupalayam","#35152a"]
+  ],
+  "Essentials": [
+    ["🏥","VG Hospital","Close by on MTP Road.","VG Hospital Coimbatore","#35152a"],
+    ["💊","Pharmacy","The nearest chemists to the nest.","pharmacy near Thudiyalur Coimbatore","#123d3a"],
+    ["🏧","ATM","Cash points around Thudiyalur.","ATM near Thudiyalur Coimbatore","#1a2580"],
+    ["⛽","Petrol","Fuel stations nearby.","petrol bunk near Thudiyalur Coimbatore","#3b2b0a"],
+    ["🚉","Coimbatore Junction","The main railway station.","Coimbatore Junction railway station","#123d3a"],
+    ["✈️","Coimbatore Airport","International airport at Peelamedu.","Coimbatore International Airport","#1a2580"]
+  ]
+};
+
+const GAMES = [
+  ["/guest-rush/","Guest Rush","3D homestay host","/images/games/guest-rush.jpg","🧳"],
+  ["/cricket/","Floodlit Over","3D T20 cricket","/images/games/floodlit-over.jpg","🏏"],
+  ["/tennis/","Set Point","3D tennis","/images/games/set-point.jpg","🎾"],
+  ["/football/","Final Whistle","3D football","/images/games/final-whistle.jpg","⚽"],
+  ["/volleyball/","Sunset Spike","3D beach volleyball","/images/games/sunset-spike.jpg","🏐"],
+  ["/bazooka-man/","Bazooka Man","Physics puzzle","/images/games/bazooka-man.jpg","💥"],
+  ["/bm/","Rally Point","3D badminton",null,"🏸","#1a6fc4","#0b1a33"],
+  ["/karaoke/","Karaoke","Live mic, synced lyrics",null,"🎤","#7a2f6a","#1b0d22"]
+];
+
+/* ---------- render ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('[data-c]').forEach(el => el.textContent = STAY[el.dataset.c]);
+$('#wifiHint').textContent = STAY.wifiPassword ? 'Tap to copy the password' : STAY.wifiHint;
+if (STAY.wifiPassword) $('#copyWifi').hidden = false;
+$('#copyWifi').onclick = async () => {
+  try { await navigator.clipboard.writeText(STAY.wifiPassword); toast('Password copied'); }
+  catch { toast(STAY.wifiPassword); }
+};
+const wa = n => 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hi, I am staying at Thudinest. ');
+$('#waHost').href = wa(STAY.hosts[0].wa);
+$('#mapHome').href = $('#mapHome2').href = STAY.mapLink;
+$('#hostList').innerHTML = STAY.hosts.map(h =>
+  `<a class="inline" style="margin-right:14px" target="_blank" rel="noopener" href="${wa(h.wa)}">+${esc(h.wa.replace(/^(91|60)/,'$1 '))} ↗</a>`).join('');
+
+$('#rules').innerHTML = STAY.rules.map(([ic,t,p]) =>
+  `<div class="row"><span class="ic"><svg><use href="#${ic}"/></svg></span><div><b>${esc(t)}</b><p>${esc(p)}</p></div></div>`).join('');
+
+/* checkout checklist, remembered on this phone */
+let done = {};
+try { done = JSON.parse(localStorage.getItem('th-app-out') || '{}'); } catch {}
+function drawChecklist(){
+  $('#checkout').innerHTML = STAY.checkout.map((t,i) =>
+    `<div class="check${done[i]?' done':''}" data-i="${i}" role="checkbox" aria-checked="${!!done[i]}" tabindex="0"><span class="box"><svg><use href="#i-tick"/></svg></span><span>${esc(t)}</span></div>`).join('');
+  const n = STAY.checkout.filter((_,i)=>done[i]).length;
+  $('#prog').style.width = (n / STAY.checkout.length * 100) + '%';
+}
+$('#checkout').addEventListener('click', e => {
+  const c = e.target.closest('.check'); if (!c) return;
+  done[c.dataset.i] = !done[c.dataset.i];
+  try { localStorage.setItem('th-app-out', JSON.stringify(done)); } catch {}
+  drawChecklist();
+  if (STAY.checkout.every((_,i)=>done[i])) toast('All set. Safe travels!');
+});
+drawChecklist();
+
+/* explore */
+const cats = Object.keys(PLACES); let cat = cats[0];
+function drawPlaces(){
+  $('#seg').innerHTML = cats.map(c => `<button class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $('#places').innerHTML = PLACES[cat].map(([em,name,desc,q,tint]) =>
+    `<a class="place" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}">
+      <span class="em" style="--tint:${tint}">${em}</span><span><b>${esc(name)}</b><p>${esc(desc)}</p></span>
+      <span class="go"><svg><use href="#i-arrow"/></svg></span></a>`).join('');
+}
+$('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ cat = b.dataset.c; drawPlaces(); } });
+drawPlaces();
+
+/* games */
+$('#games').innerHTML = GAMES.map(([href,name,sub,img,glyph,c1,c2]) => img
+  ? `<a class="game" href="${href}"><img src="${img}" alt="" loading="lazy"><b>${esc(name)}</b><small>${esc(sub)}</small></a>`
+  : `<a class="game plain" href="${href}" style="--c1:${c1};--c2:${c2}"><span class="glyph">${glyph}</span><b>${esc(name)}</b><small>${esc(sub)}</small></a>`).join('');
+
+/* tabs via the hash, so the phone's back button works */
+const TABS = ['stay','guide','explore','play'];
+function route(){
+  const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'stay';
+  document.body.dataset.tab = t;
+  TABS.forEach(x => {
+    $('#v-' + x).classList.toggle('on', x === t);
+    document.querySelector(`.tabs a[data-t="${x}"]`).classList.toggle('on', x === t);
+  });
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route); route();
+
+/* clock and greeting in Coimbatore time */
+function tick(){
+  const now = new Date();
+  $('#clock').textContent = now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});
+  const h = +now.toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',hour12:false});
+  $('#greet').textContent = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+tick(); setInterval(tick, 30000);
+
+let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2200); }
+function net(){ document.body.classList.toggle('is-offline', !navigator.onLine); }
+addEventListener('online', net); addEventListener('offline', net); net();
+
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(()=>{}));
+</script>
+</body>
+</html>
