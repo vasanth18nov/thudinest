@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.thudinest.app",
+    "sha256_cert_fingerprints": [
+      "78:9F:51:68:B9:35:4C:B4:E1:A7:B9:5D:AD:87:2E:1E:8E:F7:84:15:27:6A:01:04:40:F1:3A:6D:1A:9F:9A:DB"
+    ]
+  }
+}]
