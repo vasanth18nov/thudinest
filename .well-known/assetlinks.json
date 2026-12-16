@@ -1,10 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.thudinest.app",
-    "sha256_cert_fingerprints": [
-      "78:9F:51:68:B9:35:4C:B4:E1:A7:B9:5D:AD:87:2E:1E:8E:F7:84:15:27:6A:01:04:40:F1:3A:6D:1A:9F:9A:DB"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thudinest.app",
+      "sha256_cert_fingerprints": [
+        "78:9F:51:68:B9:35:4C:B4:E1:A7:B9:5D:AD:87:2E:1E:8E:F7:84:15:27:6A:01:04:40:F1:3A:6D:1A:9F:9A:DB",
+        "0B:8E:C9:84:D6:B2:6E:2B:72:92:90:C2:B8:61:2F:9A:01:33:EB:F2:7A:E2:BE:36:AC:F5:E3:8A:41:2F:16:DE"
+      ]
+    }
   }
-}]
+]
