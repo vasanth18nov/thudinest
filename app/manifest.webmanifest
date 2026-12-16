@@ -2,7 +2,7 @@
   "id": "/app/",
   "name": "Thudinest Guest",
   "short_name": "Thudinest",
-  "description": "Your guide to Thudi Nest No. 2 in Thudiyalur, Coimbatore: check in, WiFi, house guide, places nearby and free games.",
+  "description": "Your guide to Thudi Nest No. 2 in Thudiyalur, Coimbatore: check in, WiFi, house guide and places nearby.",
   "start_url": "/app/?source=app",
   "scope": "/",
   "display": "standalone",
@@ -18,7 +18,6 @@
   ],
   "shortcuts": [
     { "name": "House guide", "url": "/app/#guide", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Places nearby", "url": "/app/#explore", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Games", "url": "/app/#play", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Places nearby", "url": "/app/#explore", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
