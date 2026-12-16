@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thudinest · Guest app</title>
-<meta name="description" content="Your guide to Thudi Nest No. 2, Thudiyalur, Coimbatore: check in, house guide and places nearby.">
+<meta name="description" content="Your guide to Thudi Nest No. 2, Thudiyalur, Coimbatore: check in, house guide, places nearby and games.">
 <meta name="theme-color" content="#04080c">
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
@@ -171,7 +171,7 @@ h2 em{font-style:italic;color:var(--aqua)}
 
 /* bottom tab bar */
 .tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));width:min(calc(100% - 28px),420px);
-  display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border-radius:24px;
+  display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:24px;
   background:rgba(12,20,27,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
   border:1px solid var(--line2);box-shadow:0 20px 40px -12px rgba(0,0,0,.7)}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;border-radius:18px;font-size:11px;font-weight:600;color:var(--dim);transition:color .25s}
@@ -219,7 +219,7 @@ body.is-offline .offline{display:block}
     <div class="clock"><strong id="clock">--:--</strong>Coimbatore</div>
   </header>
 
-  <div class="offline">You're offline. The house guide still works; maps need data.</div>
+  <div class="offline">You're offline. The house guide still works; maps and games need data.</div>
 
   <!-- ============ STAY ============ -->
   <section class="view on" id="v-stay">
@@ -304,6 +304,14 @@ body.is-offline .offline{display:block}
   </section>
 
 
+  <!-- ============ PLAY ============ -->
+  <section class="view" id="v-play">
+    <div class="kicker">Games</div>
+    <h1>Rainy day? <em>Play.</em></h1>
+    <p class="lede">Free 3D sports games that run right here. No downloads, no accounts.</p>
+    <div class="games" id="games"></div>
+  </section>
+
   <p class="foot">Thudi Nest No. 2 · Thudiyalur, Coimbatore<br><a href="/privacy/">Privacy</a></p>
 </main>
 
@@ -311,6 +319,7 @@ body.is-offline .offline{display:block}
   <a href="#stay" data-t="stay"><svg><use href="#i-key"/></svg>Stay</a>
   <a href="#guide" data-t="guide"><svg><use href="#i-book"/></svg>Guide</a>
   <a href="#explore" data-t="explore"><svg><use href="#i-compass"/></svg>Explore</a>
+  <a href="#play" data-t="play"><svg><use href="#i-play"/></svg>Play</a>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -380,6 +389,11 @@ const PLACES = {
   ]
 };
 
+const GAMES = [
+  ["/bm/","Rally Point","3D badminton",null,"🏸","#1a6fc4","#0b1a33"],
+  ["/cricket/","Floodlit Over","3D T20 cricket","/images/games/floodlit-over.jpg","🏏"]
+];
+
 /* ---------- render ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -429,9 +443,14 @@ function drawPlaces(){
 $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ cat = b.dataset.c; drawPlaces(); } });
 drawPlaces();
 
+/* games */
+$('#games').innerHTML = GAMES.map(([href,name,sub,img,glyph,c1,c2]) => img
+  ? `<a class="game" href="${href}"><img src="${img}" alt="" loading="lazy"><b>${esc(name)}</b><small>${esc(sub)}</small></a>`
+  : `<a class="game plain" href="${href}" style="--c1:${c1};--c2:${c2}"><span class="glyph">${glyph}</span><b>${esc(name)}</b><small>${esc(sub)}</small></a>`).join('');
+
 
 /* tabs via the hash, so the phone's back button works */
-const TABS = ['stay','guide','explore'];
+const TABS = ['stay','guide','explore','play'];
 function route(){
   const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'stay';
   document.body.dataset.tab = t;
