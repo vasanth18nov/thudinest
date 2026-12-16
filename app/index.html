@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thudinest · Guest app</title>
-<meta name="description" content="Your guide to Thudi Nest No. 2, Thudiyalur, Coimbatore: check in, house guide, places nearby and games.">
+<meta name="description" content="Your guide to Thudi Nest No. 2, Thudiyalur, Coimbatore: check in, house guide, getting around, places nearby and games, in six languages.">
 <meta name="theme-color" content="#04080c">
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
@@ -186,6 +186,41 @@ h2 em{font-style:italic;color:var(--aqua)}
 body.is-offline .offline{display:block}
 
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* language button and chooser */
+.topr{display:flex;align-items:center;gap:12px}
+.lang{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--mute)}
+.lang svg{width:16px;height:16px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet .in{background:var(--bg2);border-top:1px solid var(--line2);border-radius:26px 26px 0 0;padding:22px 20px calc(24px + var(--safe-b));max-width:560px;width:100%;margin:0 auto;animation:rise .3s both}
+.sheet h3{font-family:var(--serif);font-weight:400;font-size:22px;margin-bottom:14px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.langs button{padding:14px 16px;border-radius:18px;border:1px solid var(--line2);text-align:left;font-size:17px;font-weight:600}
+.langs button small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.langs button.on{border-color:var(--aqua);background:rgba(70,214,195,.1)}
+
+/* weather */
+.wx{display:flex;gap:14px;align-items:center;margin-top:10px;padding:16px 18px;border-radius:22px;background:var(--bg2);border:1px solid var(--line)}
+.wx .ic{font-size:34px;line-height:1;flex:none}
+.wx small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.wx b{display:block;font-size:18px;font-weight:600}
+.wx p{font-size:13px;color:var(--mute)}
+.wx a{color:var(--gold);font-weight:600}
+
+/* chips in a row, Tamil phrases */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.phr .row{align-items:center;gap:12px}
+.phr .ta{display:block;font-size:17px;font-weight:600}
+.phr .rom{display:block;color:var(--aqua);font-size:13.5px}
+.phr .mean{margin-left:auto;text-align:right;color:var(--mute);font-size:13px;max-width:42%}
+
+/* Indian scripts need more room than the Latin display font */
+html:not([lang=en]) h1{font-size:clamp(31px,8.4vw,44px);line-height:1.22}
+html:not([lang=en]) h2{line-height:1.35}
+html:not([lang=en]) .kicker{letter-spacing:.04em;text-transform:none;font-size:12px}
+html:not([lang=en]) .key small,html:not([lang=en]) .wx small{letter-spacing:.04em;text-transform:none}
+.tabs a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html:not([lang=en]) .tabs a{font-size:10.5px}
 </style>
 </head>
 <body data-tab="stay">
@@ -208,6 +243,13 @@ body.is-offline .offline{display:block}
   <symbol id="i-people" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14a4.5 4.5 0 0 1 4.5 4.5"/></g></symbol>
   <symbol id="i-road" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 3 4 21M17 3l3 18M12 4v3M12 10.5v3M12 17v3"/></g></symbol>
   <symbol id="i-desk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20M9 15l-1 4M15 15l1 4"/></g></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></g></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M10.5 13.5 3 11l1.5-1.5 8 .5 4-4.5a2 2 0 0 1 3 3l-4.5 4 .5 8L14 21l-2.5-7.5L8 17v2.5L6.5 21 5 17.5 1.5 16 3 14.5h2.5Z"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l2-4M15 21l-2-4"/><circle cx="9" cy="14" r=".6" fill="currentColor"/><circle cx="15" cy="14" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="2.5"/><path d="M4 11h16M7 18v2.5M17 18v2.5"/><circle cx="8" cy="14.5" r=".6" fill="currentColor"/><circle cx="16" cy="14.5" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 5h16v11H9l-5 4Z"/></symbol>
 </svg>
 
 <main>
@@ -216,242 +258,359 @@ body.is-offline .offline{display:block}
       <svg viewBox="-4 0 40 40" aria-hidden="true"><defs><radialGradient id="e" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#8f9bff"/><stop offset=".5" stop-color="#3e56dd"/><stop offset="1" stop-color="#1a2580"/></radialGradient><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c8dc"/><stop offset=".55" stop-color="#1a6fc4"/><stop offset="1" stop-color="#1c2f80"/></linearGradient></defs><g transform="rotate(20 16 20)"><path d="M16 1.5C25.5 4.5 27.5 15 23.5 22.5 21.6 26 18.6 28 16 30 13.4 28 10.4 26 8.5 22.5 4.5 15 6.5 4.5 16 1.5Z" fill="url(#v)"/><ellipse cx="16" cy="13" rx="7.6" ry="8.6" fill="#e6b45a"/><ellipse cx="16" cy="13.4" rx="6" ry="6.9" fill="#2fd4a0"/><ellipse cx="16" cy="13.8" rx="4.4" ry="5.2" fill="#56cce6"/><path d="M16 10.2c2.4-1.4 4.2.6 3.4 3.1-.6 1.9-2.3 3.4-3.4 4.6-1.1-1.2-2.8-2.7-3.4-4.6-.8-2.5 1-4.5 3.4-3.1Z" fill="url(#e)"/><path d="M16 21v18" stroke="#d8e4ff" stroke-width="1.1" stroke-linecap="round"/></g></svg>
       <b>Thudi<em>nest</em></b>
     </a>
-    <div class="clock"><strong id="clock">--:--</strong>Coimbatore</div>
+    <div class="topr">
+      <button class="lang" id="langBtn" aria-haspopup="dialog"><svg><use href="#i-globe"/></svg><span id="langCur">EN</span></button>
+      <div class="clock"><strong id="clock">--:--</strong>Coimbatore</div>
+    </div>
   </header>
 
-  <div class="offline">You're offline. The house guide still works; maps and games need data.</div>
+  <div class="offline" data-i="offline"></div>
 
   <!-- ============ STAY ============ -->
   <section class="view on" id="v-stay">
-    <div class="kicker" id="greet">Welcome</div>
-    <h1>Your nest on <em>MTP Road.</em></h1>
-    <p class="lede">Everything for your stay at Thudi Nest No. 2, in one place. Works offline too.</p>
+    <div class="kicker" id="greet"></div>
+    <h1 data-i="stay_h1"></h1>
+    <p class="lede" data-i="stay_lede"></p>
 
     <div class="key">
       <span class="hole"></span>
-      <small>Room key</small>
+      <small data-i="room_key"></small>
       <div class="name">Thudi Nest <em>No. 2</em></div>
       <div class="times">
-        <div><small>Check in</small><b data-c="checkIn"></b></div>
+        <div><small data-i="check_in"></small><b data-c="checkIn"></b></div>
         <div class="arrow">→</div>
-        <div><small>Check out</small><b data-c="checkOut"></b></div>
+        <div><small data-i="check_out"></small><b data-c="checkOut"></b></div>
       </div>
       <div class="wifi">
         <div class="net"><small>Wi&#8288;Fi</small><b data-c="wifiName"></b><span id="wifiHint"></span></div>
-        <button class="chip" id="copyWifi" hidden>Copy password</button>
+        <button class="chip" id="copyWifi" data-i="wifi_copy" hidden></button>
       </div>
     </div>
 
     <div class="quick">
-      <a class="q" id="waHost" target="_blank" rel="noopener"><svg style="color:#3ddc84"><use href="#i-wa"/></svg><span>Message<small>your host</small></span></a>
-      <a class="q" id="mapHome" target="_blank" rel="noopener"><svg style="color:var(--gold)"><use href="#i-pin"/></svg><span>Directions<small>to the nest</small></span></a>
-      <a class="q" href="#guide"><svg style="color:var(--sky)"><use href="#i-key"/></svg><span>House<small>guide</small></span></a>
+      <a class="q" id="waHost" target="_blank" rel="noopener"><svg style="color:#3ddc84"><use href="#i-wa"/></svg><span><span data-i="q_msg"></span><small data-i="q_msg2"></small></span></a>
+      <a class="q" id="mapHome" target="_blank" rel="noopener"><svg style="color:var(--gold)"><use href="#i-pin"/></svg><span><span data-i="q_dir"></span><small data-i="q_dir2"></small></span></a>
+      <a class="q" href="#guide"><svg style="color:var(--sky)"><use href="#i-key"/></svg><span><span data-i="q_house"></span><small data-i="q_house2"></small></span></a>
     </div>
 
-    <h2>In an <em>emergency</em></h2>
+    <div class="wx" id="wx" hidden>
+      <span class="ic" id="wxIc" aria-hidden="true"></span>
+      <div><small data-i="wx_title"></small><b id="wxNow"></b><p id="wxRain"></p></div>
+    </div>
+
+    <h2 data-i="sos_h2"></h2>
     <div class="sos">
-      <a href="tel:112"><b>112</b><span>Police, fire, all emergencies</span></a>
-      <a href="tel:108"><b>108</b><span>Ambulance</span></a>
+      <a href="tel:112"><b>112</b><span data-i="sos112"></span></a>
+      <a href="tel:108"><b>108</b><span data-i="sos108"></span></a>
     </div>
     <div class="card" style="margin-top:10px">
-      <div class="row"><span class="ic"><svg><use href="#i-pin"/></svg></span><div><b>VG Hospital is close by</b><p>On MTP Road, a short drive from the nest.</p><a class="inline" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=VG+Hospital+Coimbatore">Open in Maps ↗</a></div></div>
-      <div class="row"><span class="ic"><svg><use href="#i-wa"/></svg></span><div><b>Your hosts</b><p id="hostList"></p></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-pin"/></svg></span><div><b data-i="vg_t"></b><p data-i="vg_p"></p><a class="inline" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=VG+Hospital+Coimbatore" data-i="open_maps"></a></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-wa"/></svg></span><div><b data-i="hosts_t"></b><p id="hostList"></p></div></div>
     </div>
 
     <div class="review">
-      <div><b>Loved the <em>stay?</em></b><p>A review on Airbnb helps us a lot.</p></div>
-      <a class="chip gold" href="https://airbnb.com/h/thudinest" target="_blank" rel="noopener">Review</a>
+      <div><b data-i="review_t"></b><p data-i="review_p"></p></div>
+      <a class="chip gold" href="https://airbnb.com/h/thudinest" target="_blank" rel="noopener" data-i="review_btn"></a>
+    </div>
+    <div class="review">
+      <div><b data-i="book_t"></b><p data-i="book_p"></p></div>
+      <a class="chip" id="bookAgain" target="_blank" rel="noopener" data-i="book_btn"></a>
     </div>
   </section>
 
   <!-- ============ GUIDE ============ -->
   <section class="view" id="v-guide">
-    <div class="kicker">House guide</div>
-    <h1>Small home, <em>easy stay.</em></h1>
-    <p class="lede">A compact two level container home with a bedroom, attached bathroom, living area and kitchenette.</p>
+    <div class="kicker" data-i="guide_k"></div>
+    <h1 data-i="guide_h1"></h1>
+    <p class="lede" data-i="guide_lede"></p>
 
-    <h2>Getting <em>in</em></h2>
+    <h2 data-i="in_h2"></h2>
     <div class="card">
-      <div class="row"><span class="n">1</span><div><b>Find us on MTP Road</b><p>Poombuhar Nagar, Thudiyalur, Coimbatore. Right on the main road, easy to spot.</p><a class="inline" id="mapHome2" target="_blank" rel="noopener">Directions ↗</a></div></div>
-      <div class="row"><span class="n">2</span><div><b>Park for free</b><p data-c="parking"></p></div></div>
-      <div class="row"><span class="n">3</span><div><b>Let yourself in</b><p data-c="entry"></p></div></div>
-      <div class="row"><span class="n">4</span><div><b>Settle in</b><p>Towels, soap and drinking water are ready for you.</p></div></div>
+      <div class="row"><span class="n">1</span><div><b data-i="in1_t"></b><p data-i="in1_p"></p><a class="inline" id="mapHome2" target="_blank" rel="noopener" data-i="dir_link"></a></div></div>
+      <div class="row"><span class="n">2</span><div><b data-i="in2_t"></b><p data-i="parking"></p></div></div>
+      <div class="row"><span class="n">3</span><div><b data-i="in3_t"></b><p data-i="entry"></p></div></div>
+      <div class="row"><span class="n">4</span><div><b data-i="in4_t"></b><p data-i="in4_p"></p></div></div>
     </div>
 
-    <h2>The <em>space</em></h2>
+    <h2 data-i="space_h2"></h2>
     <div class="card">
-      <div class="row"><span class="ic"><svg><use href="#i-bed"/></svg></span><div><b>Bedroom and attached bathroom</b><p>The home sleeps two.</p></div></div>
-      <div class="row"><span class="ic"><svg><use href="#i-desk"/></svg></span><div><b>Work desk by the window</b><p>Free WiFi, good for a few days of work.</p></div></div>
-      <div class="row"><span class="ic"><svg><use href="#i-key"/></svg></span><div><b>Basic kitchenette</b><p data-c="kitchen"></p></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-bed"/></svg></span><div><b data-i="sp1_t"></b><p data-i="sp1_p"></p></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-desk"/></svg></span><div><b data-i="sp2_t"></b><p data-i="sp2_p"></p></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-key"/></svg></span><div><b data-i="sp3_t"></b><p data-i="kitchen"></p></div></div>
     </div>
 
-    <h2>House <em>rules</em></h2>
+    <h2 data-i="how_h2"></h2>
+    <div class="card" id="howto"></div>
+
+    <h2 data-i="rules_h2"></h2>
     <div class="card" id="rules"></div>
 
-    <h2>Before you <em>leave</em></h2>
+    <h2 data-i="leave_h2"></h2>
     <div class="progress"><i id="prog"></i></div>
     <div class="card" id="checkout"></div>
   </section>
 
   <!-- ============ EXPLORE ============ -->
   <section class="view" id="v-explore">
-    <div class="kicker">Around Kovai</div>
-    <h1>Go out, <em>come back hungry.</em></h1>
-    <p class="lede">Food, temples and the Nilgiri hills, all reachable from Thudiyalur. Tap a place to open it in Maps.</p>
+    <div class="kicker" data-i="ex_k"></div>
+    <h1 data-i="ex_h1"></h1>
+    <p class="lede" data-i="ex_lede"></p>
     <div class="seg" id="seg"></div>
     <div class="places" id="places"></div>
-    <p class="note">Timings and entry rules change, so check before you set out.</p>
-  </section>
+    <p class="note" data-i="ex_note"></p>
 
+    <h2 data-i="around_h2"></h2>
+    <div class="card">
+      <div class="row"><span class="ic"><svg><use href="#i-plane"/></svg></span><div><b data-i="ar_air_t"></b><p data-i="ar_air_p"></p><a class="inline" id="dirAir" target="_blank" rel="noopener" data-i="dir_link"></a></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-train"/></svg></span><div><b data-i="ar_rail_t"></b><p data-i="ar_rail_p"></p><a class="inline" id="dirRail" target="_blank" rel="noopener" data-i="dir_link"></a></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-car"/></svg></span><div><b data-i="ar_ride_t"></b><p data-i="ar_ride_p"></p>
+        <div class="chips">
+          <a class="chip" target="_blank" rel="noopener" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location">Uber</a>
+          <a class="chip" target="_blank" rel="noopener" href="https://book.olacabs.com/">Ola</a>
+          <a class="chip" target="_blank" rel="noopener" href="https://www.rapido.bike/">Rapido</a>
+        </div></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-bus"/></svg></span><div><b data-i="ar_bus_t"></b><p data-i="ar_bus_p"></p></div></div>
+      <div class="row"><span class="ic"><svg><use href="#i-road"/></svg></span><div><b data-i="ar_auto_t"></b><p data-i="ar_auto_p"></p></div></div>
+    </div>
+
+    <h2 data-i="order_h2"></h2>
+    <div class="card"><div class="row"><div><p data-i="order_p"></p>
+      <div class="chips">
+        <a class="chip gold" target="_blank" rel="noopener" href="https://www.swiggy.com/city/coimbatore">Swiggy</a>
+        <a class="chip gold" target="_blank" rel="noopener" href="https://www.zomato.com/coimbatore">Zomato</a>
+      </div></div></div></div>
+
+    <div id="phrBox">
+      <h2 data-i="phr_h2"></h2>
+      <p class="lede" style="margin-bottom:12px" data-i="phr_p"></p>
+      <div class="card phr" id="phrases"></div>
+    </div>
+  </section>
 
   <!-- ============ PLAY ============ -->
   <section class="view" id="v-play">
-    <div class="kicker">Games</div>
-    <h1>Rainy day? <em>Play.</em></h1>
-    <p class="lede">Free 3D games that run right here. No downloads, no accounts.</p>
+    <div class="kicker" data-i="play_k"></div>
+    <h1 data-i="play_h1"></h1>
+    <p class="lede" data-i="play_lede"></p>
     <div class="games" id="games"></div>
   </section>
 
-  <p class="foot">Thudi Nest No. 2 · Thudiyalur, Coimbatore<br><a href="/privacy/">Privacy</a></p>
+  <p class="foot">Thudi Nest No. 2 · Thudiyalur, Coimbatore<br><a href="/privacy/" data-i="foot_priv"></a></p>
 </main>
 
 <nav class="tabs" aria-label="Sections">
-  <a href="#stay" data-t="stay"><svg><use href="#i-key"/></svg>Stay</a>
-  <a href="#guide" data-t="guide"><svg><use href="#i-book"/></svg>Guide</a>
-  <a href="#explore" data-t="explore"><svg><use href="#i-compass"/></svg>Explore</a>
-  <a href="#play" data-t="play"><svg><use href="#i-play"/></svg>Play</a>
+  <a href="#stay" data-t="stay"><svg><use href="#i-key"/></svg><span data-i="tab_stay"></span></a>
+  <a href="#guide" data-t="guide"><svg><use href="#i-book"/></svg><span data-i="tab_guide"></span></a>
+  <a href="#explore" data-t="explore"><svg><use href="#i-compass"/></svg><span data-i="tab_explore"></span></a>
+  <a href="#play" data-t="play"><svg><use href="#i-play"/></svg><span data-i="tab_play"></span></a>
 </nav>
 <div class="toast" id="toast"></div>
 
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
+  <div class="in"><h3 id="sheetT" data-i="lang_t"></h3><div class="langs" id="langs"></div></div>
+</div>
+
+<script src="/app/i18n.js"></script>
 <script>
 /* =========================================================
    EDIT YOUR STAY DETAILS HERE
-   Everything a guest sees about times, WiFi and entry lives
-   in this one object, so you never need to touch the layout.
+   Times, WiFi, hosts and the map pin live in this object.
+   The words guests read (in all six languages) are in /app/i18n.js.
    ========================================================= */
 const STAY = {
   checkIn:  "2:00 PM",                 // TODO confirm
   checkOut: "12:00 PM",
   wifiName: "Thudinest",               // TODO your network name
   wifiPassword: "",                    // leave empty to keep it off the internet
-  wifiHint: "Password is on the card inside the home",
-  parking:  "Free parking right at the home.",
-  entry:    "We'll send your entry details on WhatsApp before you arrive.",
-  kitchen:  "Basic kitchen amenities for a simple meal or a cup of tea.",
   hosts: [                             // first one gets the Message button
     { name: "Host", wa: "917092713486" },
     { name: "Host", wa: "919698026106" },
     { name: "Host", wa: "601161165161" }
   ],
   mapLink: "https://maps.app.goo.gl/fMXQTSyXF2Dv6c4P7",
-  rules: [
-    ["i-moon",   "Quiet hours after 10 PM", "So everyone around sleeps well."],
-    ["i-people", "Up to 2 guests", "Unmarried couples are not allowed to stay."],
-    ["i-road",   "On the main road", "There may be some light traffic noise."]
-  ],
-  checkout: [
-    "Switch off the lights, fans and AC",
-    "Turn off all the taps",
-    "Put used towels in the bathroom",
-    "Take your chargers and bags",
-    "Leave the keys as your host asked",
-    "Send your host a quick WhatsApp"
-  ]
+  pin: "11.0696079,76.9397218",        // the nest, for directions and weather
+  howto: [ ["i-snow","how_ac"], ["i-drop","how_water"], ["i-chat","how_ask"] ],
+  rules: [ ["i-moon","r1"], ["i-people","r2"], ["i-road","r3"] ],
+  checkout: ["co1","co2","co3","co4","co5","co6"]
 };
 
+/* [emoji, id (name pl_id, words pd_id in i18n.js), Maps search, tint] */
 const PLACES = {
-  "Temples": [
-    ["🛕","Marudhamalai Murugan Temple","Hilltop temple on the city's western edge, best early morning.","Marudhamalai Murugan Temple","#4a3510"],
-    ["🔱","Adiyogi, Isha Yoga Center","The giant Shiva bust at the foot of the Velliangiri hills. Go for sunset.","Adiyogi Shiva Statue Coimbatore","#1a2580"],
-    ["🪔","Perur Pateeswarar Temple","Ancient Shiva temple known for its carved stone pillars.","Perur Pateeswarar Temple","#3b2b0a"],
-    ["🐘","Eachanari Vinayagar Temple","Big Vinayagar temple on the Pollachi road.","Eachanari Vinayagar Temple","#35152a"]
+  cat_temples: [
+    ["🛕","marudhamalai","Marudhamalai Murugan Temple","#4a3510"],
+    ["🔱","adiyogi","Adiyogi Shiva Statue Coimbatore","#1a2580"],
+    ["🪔","perur","Perur Pateeswarar Temple","#3b2b0a"],
+    ["🐘","eachanari","Eachanari Vinayagar Temple","#35152a"]
   ],
-  "Food": [
-    ["🥞","South Indian breakfast","Idli, dosa, pongal and filter coffee nearby.","South Indian breakfast near Thudiyalur Coimbatore","#3b2b0a"],
-    ["🍛","Biryani and meals","Kongu style meals and biryani around MTP Road.","biryani near Thudiyalur Coimbatore","#35152a"],
-    ["🥐","Bakeries","Puffs, cakes and evening snacks.","bakery near Thudiyalur Coimbatore","#123d3a"],
-    ["🛒","Groceries","Water, milk, fruit and supplies.","supermarket near Thudiyalur Coimbatore","#1a2580"]
+  cat_food: [
+    ["🥞","breakfast","South Indian breakfast near Thudiyalur Coimbatore","#3b2b0a"],
+    ["🍛","biryani","biryani near Thudiyalur Coimbatore","#35152a"],
+    ["🥐","bakery","bakery near Thudiyalur Coimbatore","#123d3a"],
+    ["🛒","grocery","supermarket near Thudiyalur Coimbatore","#1a2580"]
   ],
-  "Hills": [
-    ["⛰️","Ooty","The queen of hill stations, up the ghat road.","Ooty","#123d3a"],
-    ["🍃","Coonoor","Tea gardens and viewpoints, a little closer than Ooty.","Coonoor","#0f5d54"],
-    ["🚂","Nilgiri Mountain Railway","The toy train starts at Mettupalayam. Book early.","Mettupalayam Railway Station","#3b2b0a"],
-    ["💧","Kovai Kutralam Falls","Forest waterfall near Siruvani. Check opening days.","Kovai Kutralam Falls","#1a2580"],
-    ["🌊","Black Thunder","Water theme park near Mettupalayam, up MTP Road.","Black Thunder Mettupalayam","#35152a"]
+  cat_hills: [
+    ["⛰️","ooty","Ooty","#123d3a"],
+    ["🍃","coonoor","Coonoor","#0f5d54"],
+    ["🚂","toytrain","Mettupalayam Railway Station","#3b2b0a"],
+    ["💧","kutralam","Kovai Kutralam Falls","#1a2580"],
+    ["🌊","blackthunder","Black Thunder Mettupalayam","#35152a"]
   ],
-  "Essentials": [
-    ["🏥","VG Hospital","Close by on MTP Road.","VG Hospital Coimbatore","#35152a"],
-    ["💊","Pharmacy","The nearest chemists to the nest.","pharmacy near Thudiyalur Coimbatore","#123d3a"],
-    ["🏧","ATM","Cash points around Thudiyalur.","ATM near Thudiyalur Coimbatore","#1a2580"],
-    ["⛽","Petrol","Fuel stations nearby.","petrol bunk near Thudiyalur Coimbatore","#3b2b0a"],
-    ["🚉","Coimbatore Junction","The main railway station.","Coimbatore Junction railway station","#123d3a"],
-    ["✈️","Coimbatore Airport","International airport at Peelamedu.","Coimbatore International Airport","#1a2580"]
+  cat_ess: [
+    ["🏥","vg","VG Hospital Coimbatore","#35152a"],
+    ["💊","pharmacy","pharmacy near Thudiyalur Coimbatore","#123d3a"],
+    ["🏧","atm","ATM near Thudiyalur Coimbatore","#1a2580"],
+    ["⛽","petrol","petrol bunk near Thudiyalur Coimbatore","#3b2b0a"],
+    ["🚉","junction","Coimbatore Junction railway station","#123d3a"],
+    ["✈️","airport","Coimbatore International Airport","#1a2580"]
   ]
 };
 
+/* [link, name, subtitle key, picture, emoji, colour 1, colour 2] */
 const GAMES = [
-  ["/bm/","Rally Point","3D badminton",null,"🏸","#1a6fc4","#0b1a33"],
-  ["/cricket/","Floodlit Over","3D T20 cricket","/images/games/floodlit-over.jpg","🏏"],
-  ["/volleyball/","Sunset Spike","3D beach volleyball","/images/games/sunset-spike.jpg","🏐"],
-  ["/tennis/","Set Point","3D tennis","/images/games/set-point.jpg","🎾"],
-  ["/football/","Final Whistle","3D football","/images/games/final-whistle.jpg","⚽"],
-  ["/guest-rush/","Guest Rush","3D homestay host","/images/games/guest-rush.jpg","🧳"]
+  ["/bm/","Rally Point","gs_bm",null,"🏸","#1a6fc4","#0b1a33"],
+  ["/cricket/","Floodlit Over","gs_cr","/images/games/floodlit-over.jpg","🏏"],
+  ["/volleyball/","Sunset Spike","gs_vb","/images/games/sunset-spike.jpg","🏐"],
+  ["/tennis/","Set Point","gs_tn","/images/games/set-point.jpg","🎾"],
+  ["/football/","Final Whistle","gs_fb","/images/games/final-whistle.jpg","⚽"],
+  ["/guest-rush/","Guest Rush","gs_gr","/images/games/guest-rush.jpg","🧳"],
+  ["/fractions/","Fraction Workshop","gs_fr",null,"½","#7a5a10","#1b1405"]
 ];
 
-/* ---------- render ---------- */
+/* [Tamil, how to say it, meaning key] */
+const PHRASES = [
+  ["வணக்கம்","Vanakkam","ph1"], ["நன்றி","Nandri","ph2"], ["எவ்வளவு?","Evvalavu?","ph3"],
+  ["இங்க நிறுத்துங்க","Inga niruthunga","ph4"], ["நேரா போங்க","Neraa ponga","ph5"],
+  ["இடது பக்கம் திரும்புங்க","Idathu pakkam thirumbunga","ph6"], ["வலது பக்கம் திரும்புங்க","Valathu pakkam thirumbunga","ph7"],
+  ["காரம் கம்மியா போடுங்க","Kaaram kammiya podunga","ph8"], ["தண்ணி குடுங்க","Thanni kudunga","ph9"],
+  ["இந்த இடம் எங்க இருக்கு?","Indha idam enga irukku?","ph10"], ["எனக்கு தமிழ் தெரியாது","Enakku Tamil theriyaadhu","ph11"],
+  ["சரி","Sari","ph12"]
+];
+
+const LANGS = [["en","English","EN"],["ta","தமிழ்","த"],["hi","हिन्दी","हि"],["ml","മലയാളം","മ"],["te","తెలుగు","తె"],["kn","ಕನ್ನಡ","ಕ"]];
+
+/* ---------- language ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const codes = LANGS.map(l => l[0]);
+let L = (() => {
+  try { const v = localStorage.getItem('th-lang'); if (codes.includes(v)) return v; } catch {}
+  for (const n of navigator.languages || [navigator.language || 'en']) { const c = String(n).slice(0,2).toLowerCase(); if (codes.includes(c)) return c; }
+  return 'en';
+})();
+const t = k => (I18N[L] && I18N[L][k]) || I18N.en[k] || k;
+
+/* ---------- fixed bits ---------- */
 document.querySelectorAll('[data-c]').forEach(el => el.textContent = STAY[el.dataset.c]);
-$('#wifiHint').textContent = STAY.wifiPassword ? 'Tap to copy the password' : STAY.wifiHint;
 if (STAY.wifiPassword) $('#copyWifi').hidden = false;
 $('#copyWifi').onclick = async () => {
-  try { await navigator.clipboard.writeText(STAY.wifiPassword); toast('Password copied'); }
+  try { await navigator.clipboard.writeText(STAY.wifiPassword); toast(t('copied')); }
   catch { toast(STAY.wifiPassword); }
 };
-const wa = n => 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hi, I am staying at Thudinest. ');
-$('#waHost').href = wa(STAY.hosts[0].wa);
+const wa = (n, msg) => 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg);
+$('#waHost').href = wa(STAY.hosts[0].wa, 'Hi, I am staying at Thudinest. ');
+$('#bookAgain').href = wa(STAY.hosts[0].wa, 'Hi, I stayed at Thudinest and would like to book again. My dates: ');
 $('#mapHome').href = $('#mapHome2').href = STAY.mapLink;
+const dir = from => 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(from) + '&destination=' + STAY.pin + '&travelmode=driving';
+$('#dirAir').href = dir('Coimbatore International Airport');
+$('#dirRail').href = dir('Coimbatore Junction railway station');
 $('#hostList').innerHTML = STAY.hosts.map(h =>
-  `<a class="inline" style="margin-right:14px" target="_blank" rel="noopener" href="${wa(h.wa)}">+${esc(h.wa.replace(/^(91|60)/,'$1 '))} ↗</a>`).join('');
-
-$('#rules').innerHTML = STAY.rules.map(([ic,t,p]) =>
-  `<div class="row"><span class="ic"><svg><use href="#${ic}"/></svg></span><div><b>${esc(t)}</b><p>${esc(p)}</p></div></div>`).join('');
+  `<a class="inline" style="margin-right:14px" target="_blank" rel="noopener" href="${wa(h.wa, 'Hi, I am staying at Thudinest. ')}">+${esc(h.wa.replace(/^(91|60)/,'$1 '))} ↗</a>`).join('');
 
 /* checkout checklist, remembered on this phone */
 let done = {};
 try { done = JSON.parse(localStorage.getItem('th-app-out') || '{}'); } catch {}
 function drawChecklist(){
-  $('#checkout').innerHTML = STAY.checkout.map((t,i) =>
-    `<div class="check${done[i]?' done':''}" data-i="${i}" role="checkbox" aria-checked="${!!done[i]}" tabindex="0"><span class="box"><svg><use href="#i-tick"/></svg></span><span>${esc(t)}</span></div>`).join('');
+  $('#checkout').innerHTML = STAY.checkout.map((k,i) =>
+    `<div class="check${done[i]?' done':''}" data-i-row="${i}" role="checkbox" aria-checked="${!!done[i]}" tabindex="0"><span class="box"><svg><use href="#i-tick"/></svg></span><span>${esc(t(k))}</span></div>`).join('');
   const n = STAY.checkout.filter((_,i)=>done[i]).length;
   $('#prog').style.width = (n / STAY.checkout.length * 100) + '%';
 }
 $('#checkout').addEventListener('click', e => {
   const c = e.target.closest('.check'); if (!c) return;
-  done[c.dataset.i] = !done[c.dataset.i];
+  const i = c.dataset.iRow; done[i] = !done[i];
   try { localStorage.setItem('th-app-out', JSON.stringify(done)); } catch {}
   drawChecklist();
-  if (STAY.checkout.every((_,i)=>done[i])) toast('All set. Safe travels!');
+  if (STAY.checkout.every((_,i)=>done[i])) toast(t('all_set'));
 });
-drawChecklist();
 
 /* explore */
 const cats = Object.keys(PLACES); let cat = cats[0];
 function drawPlaces(){
-  $('#seg').innerHTML = cats.map(c => `<button class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
-  $('#places').innerHTML = PLACES[cat].map(([em,name,desc,q,tint]) =>
+  $('#seg').innerHTML = cats.map(c => `<button class="${c===cat?'on':''}" data-cat="${c}">${esc(t(c))}</button>`).join('');
+  $('#places').innerHTML = PLACES[cat].map(([em,id,q,tint]) =>
     `<a class="place" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}">
-      <span class="em" style="--tint:${tint}">${em}</span><span><b>${esc(name)}</b><p>${esc(desc)}</p></span>
+      <span class="em" style="--tint:${tint}">${em}</span><span><b>${esc(t('pl_'+id))}</b><p>${esc(t('pd_'+id))}</p></span>
       <span class="go"><svg><use href="#i-arrow"/></svg></span></a>`).join('');
 }
-$('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ cat = b.dataset.c; drawPlaces(); } });
-drawPlaces();
+$('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ cat = b.dataset.cat; drawPlaces(); } });
 
-/* games */
-$('#games').innerHTML = GAMES.map(([href,name,sub,img,glyph,c1,c2]) => img
-  ? `<a class="game" href="${href}"><img src="${img}" alt="" loading="lazy"><b>${esc(name)}</b><small>${esc(sub)}</small></a>`
-  : `<a class="game plain" href="${href}" style="--c1:${c1};--c2:${c2}"><span class="glyph">${glyph}</span><b>${esc(name)}</b><small>${esc(sub)}</small></a>`).join('');
+/* ---------- weather from Open-Meteo, for the nest's pin (not the phone's location) ---------- */
+const WX_KEY = 'th-app-wx';
+let wx = null;
+try { wx = JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch {}
+function wxKind(code){
+  if (code === 0) return ['wx_clear','☀️'];
+  if (code <= 2) return ['wx_partly','⛅'];
+  if (code === 3) return ['wx_cloudy','☁️'];
+  if (code === 45 || code === 48) return ['wx_fog','🌫️'];
+  if (code >= 51 && code <= 57) return ['wx_drizzle','🌦️'];
+  if ((code >= 61 && code <= 67)) return ['wx_rainy','🌧️'];
+  if (code >= 80 && code <= 82) return ['wx_showers','🌦️'];
+  if (code >= 95) return ['wx_storm','⛈️'];
+  return ['wx_cloudy','☁️'];
+}
+function drawWx(){
+  if (!wx || Date.now() - wx.at > 6 * 3600e3) { $('#wx').hidden = true; return; }
+  const [k, icon] = wxKind(wx.code);
+  const h = +new Date().toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',hour12:false});
+  const night = h < 6 || h >= 19;
+  $('#wxIc').textContent = night && k === 'wx_clear' ? '🌙' : night && k === 'wx_partly' ? '☁️' : icon;
+  $('#wxNow').textContent = Math.round(wx.temp) + '°C · ' + t(k);
+  const wet = wx.rain >= 50 || ['wx_drizzle','wx_rainy','wx_showers','wx_storm'].includes(k);
+  $('#wxRain').innerHTML = wet ? `${esc(t('wx_rain').replace('{n}', wx.rain))}. <a href="#play">${esc(t('wx_wet'))}</a>`
+                               : esc(t('wx_rain').replace('{n}', wx.rain));
+  $('#wx').hidden = false;
+}
+function loadWx(){
+  if (wx && Date.now() - wx.at < 30 * 60e3) return;
+  const [lat, lon] = STAY.pin.split(',');
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1`)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => {
+      wx = { at: Date.now(), temp: d.current.temperature_2m, code: d.current.weather_code, rain: (d.daily.precipitation_probability_max || [0])[0] ?? 0 };
+      try { localStorage.setItem(WX_KEY, JSON.stringify(wx)); } catch {}
+      drawWx();
+    }).catch(() => {});
+}
 
+/* ---------- draw everything in the chosen language ---------- */
+function drawAll(){
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-i]').forEach(el => el.innerHTML = t(el.dataset.i));
+  $('#langCur').textContent = LANGS.find(l => l[0] === L)[2];
+  $('#wifiHint').textContent = STAY.wifiPassword ? t('wifi_tap') : t('wifi_hint');
+  const row = ([ic,k]) => `<div class="row"><span class="ic"><svg><use href="#${ic}"/></svg></span><div><b>${esc(t(k+'_t'))}</b><p>${esc(t(k+'_p'))}</p></div></div>`;
+  $('#howto').innerHTML = STAY.howto.map(row).join('');
+  $('#rules').innerHTML = STAY.rules.map(row).join('');
+  $('#phrBox').hidden = L === 'ta';
+  $('#phrases').innerHTML = PHRASES.map(([ta,rom,k]) =>
+    `<div class="row"><div><span class="ta" lang="ta">${ta}</span><span class="rom">${esc(rom)}</span></div><span class="mean">${esc(t(k))}</span></div>`).join('');
+  $('#games').innerHTML = GAMES.map(([href,name,sub,img,glyph,c1,c2]) => img
+    ? `<a class="game" href="${href}"><img src="${img}" alt="" loading="lazy"><b>${esc(name)}</b><small>${esc(t(sub))}</small></a>`
+    : `<a class="game plain" href="${href}" style="--c1:${c1};--c2:${c2}"><span class="glyph">${glyph}</span><b>${esc(name)}</b><small>${esc(t(sub))}</small></a>`).join('');
+  $('#langs').innerHTML = LANGS.map(([c,name]) =>
+    `<button class="${c===L?'on':''}" data-l="${c}" lang="${c}">${name}<small>${c.toUpperCase()}</small></button>`).join('');
+  drawChecklist(); drawPlaces(); drawWx(); tick();
+}
+
+/* language chooser */
+$('#langBtn').onclick = () => { $('#sheet').hidden = false; };
+$('#sheet').addEventListener('click', e => {
+  const b = e.target.closest('button[data-l]');
+  if (b) { L = b.dataset.l; try { localStorage.setItem('th-lang', L); } catch {} drawAll(); }
+  if (b || e.target === $('#sheet')) $('#sheet').hidden = true;
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheet').hidden = true; });
 
 /* tabs via the hash, so the phone's back button works */
 const TABS = ['stay','guide','explore','play'];
@@ -464,20 +623,22 @@ function route(){
   });
   window.scrollTo(0, 0);
 }
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route);
 
 /* clock and greeting in Coimbatore time */
 function tick(){
   const now = new Date();
   $('#clock').textContent = now.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});
   const h = +now.toLocaleString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',hour12:false});
-  $('#greet').textContent = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('#greet').textContent = t(h < 5 ? 'g_late' : h < 12 ? 'g_morn' : h < 17 ? 'g_aft' : 'g_eve');
 }
-tick(); setInterval(tick, 30000);
+setInterval(tick, 30000);
 
-let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2200); }
-function net(){ document.body.classList.toggle('is-offline', !navigator.onLine); }
-addEventListener('online', net); addEventListener('offline', net); net();
+let tt; function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>el.classList.remove('on'), 2200); }
+function net(){ document.body.classList.toggle('is-offline', !navigator.onLine); if (navigator.onLine) loadWx(); }
+addEventListener('online', net); addEventListener('offline', net);
+
+drawAll(); route(); net();
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(()=>{}));
 </script>
