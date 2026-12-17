@@ -3269,7 +3269,7 @@ html.th-vt-out::view-transition-new(root), html.th-vt-in::view-transition-new(ro
   if (mq('(prefers-reduced-motion: reduce)')) return;
   h.classList.add('th-motion');
   var seen = false; try { seen = sessionStorage.getItem('th-intro') === '1'; } catch (e) {}
-  if (!seen && !location.hash && !/[?&](nointro|debug)\b/.test(location.search)) {
+  if (!seen && !location.hash && !/[?&](nointro|debug|play)\b/.test(location.search)) {
     h.classList.add('th-loading');
     setTimeout(function () { h.classList.remove('th-loading'); }, 7000);
   }
@@ -4731,6 +4731,11 @@ function showScreen(name) {
     bb.style.display = 'flex';
     bb.innerHTML = '&#8592; &nbsp;Back to Thudinest';
     bb.onclick = () => showScreen('landing');
+  } else if (window.TH_APP_GAME) {
+    // opened from the guest app: go back to the app, never to the full hub
+    bb.style.display = 'flex';
+    bb.innerHTML = '&#8592; &nbsp;Back';
+    bb.onclick = () => { if (/\/app\//.test(document.referrer) && history.length > 1) history.back(); else location.href = '/app/#play'; };
   } else {
     bb.style.display = 'flex';
     bb.innerHTML = '&#8592; &nbsp;Back to Game Hub';
@@ -6151,7 +6156,7 @@ function buildWPBoard(){
       cell.className='wp-cell';
       cell.id='wp-cell-'+r+'-'+c;
       cell.textContent=wp.grid[r][c];
-      cell.dataset.r=r; cell.dataset.c=c;
+      cell.dataset.row=r; cell.dataset.col=c;
       cell.addEventListener('pointerdown', wpPointerDown);
       gridEl.appendChild(cell);
     }
@@ -6177,7 +6182,7 @@ function buildWPWordList(){
 function wpCellAt(clientX, clientY){
   const el=document.elementFromPoint(clientX, clientY);
   if(!el || !el.classList.contains('wp-cell')) return null;
-  return {r:parseInt(el.dataset.r,10), c:parseInt(el.dataset.c,10)};
+  return {r:parseInt(el.dataset.row,10), c:parseInt(el.dataset.col,10)};
 }
 function wpPointerDown(e){
   if(!wp||wp.over) return;
@@ -11398,5 +11403,17 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 
+<script>
+/* Guest app link: /?play=<game> opens one game on its own (see /app/ Play tab). */
+(function () {
+  var m = location.search.match(/[?&]play=([a-z0-9]+)/);
+  var ok = ['trivia','carrom','ladders','chess','sudoku','wordpuzzle','g2048','platformer'];
+  if (!m || ok.indexOf(m[1]) < 0 || !document.getElementById('screen-' + m[1])) return;
+  window.TH_APP_GAME = true;
+  document.documentElement.classList.add('th-app-game');
+  var go = function () { showScreen(m[1]); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
 </body>
 </html>

@@ -392,7 +392,10 @@ html:not([lang=en]) .tabs a{font-size:10.5px}
     <div class="kicker" data-i="play_k"></div>
     <h1 data-i="play_h1"></h1>
     <p class="lede" data-i="play_lede"></p>
+    <h2 data-i="play3_h2"></h2>
     <div class="games" id="games"></div>
+    <h2 data-i="play2_h2"></h2>
+    <div class="games" id="games2"></div>
   </section>
 
   <p class="foot">Thudi Nest No. 2 · Thudiyalur, Coimbatore<br><a href="/privacy/" data-i="foot_priv"></a></p>
@@ -472,7 +475,18 @@ const GAMES = [
   ["/volleyball/","Sunset Spike","gs_vb","/images/games/sunset-spike.jpg","🏐"],
   ["/tennis/","Set Point","gs_tn","/images/games/set-point.jpg","🎾"],
   ["/football/","Final Whistle","gs_fb","/images/games/final-whistle.jpg","⚽"],
-  ["/guest-rush/","Guest Rush","gs_gr","/images/games/guest-rush.jpg","🧳"],
+  ["/guest-rush/","Guest Rush","gs_gr","/images/games/guest-rush.jpg","🧳"]
+];
+/* 2D games: most open one game from the homepage hub (/?play=...) with a Back button to this app */
+const GAMES2D = [
+  ["/?play=trivia","Kovai Quiz","gs_quiz",null,"🏛️","#5b3fd6","#170f33"],
+  ["/?play=carrom","Carrom","gs_carrom",null,"⚫","#b07a2a","#241606"],
+  ["/?play=ladders","Snakes & Ladders","gs_ladders",null,"🐍","#c2611a","#2a1405"],
+  ["/?play=chess","Chess","gs_chess",null,"♟️","#6d5a3a","#17110a"],
+  ["/?play=sudoku","Sudoku","gs_sudoku",null,"🔢","#1f6fb0","#0a1a2e"],
+  ["/?play=wordpuzzle","Word Search","gs_words",null,"🔍","#b0306f","#2a0b1b"],
+  ["/?play=g2048","2048","gs_2048",null,"🎲","#c9572e","#2a1008"],
+  ["/?play=platformer","Robo Jump","gs_jump",null,"🤖","#138a8a","#062222"],
   ["/fractions/","Fraction Workshop","gs_fr",null,"½","#7a5a10","#1b1405"]
 ];
 
@@ -595,9 +609,11 @@ function drawAll(){
   $('#phrBox').hidden = L === 'ta';
   $('#phrases').innerHTML = PHRASES.map(([ta,rom,k]) =>
     `<div class="row"><div><span class="ta" lang="ta">${ta}</span><span class="rom">${esc(rom)}</span></div><span class="mean">${esc(t(k))}</span></div>`).join('');
-  $('#games').innerHTML = GAMES.map(([href,name,sub,img,glyph,c1,c2]) => img
+  const card = ([href,name,sub,img,glyph,c1,c2]) => img
     ? `<a class="game" href="${href}"><img src="${img}" alt="" loading="lazy"><b>${esc(name)}</b><small>${esc(t(sub))}</small></a>`
-    : `<a class="game plain" href="${href}" style="--c1:${c1};--c2:${c2}"><span class="glyph">${glyph}</span><b>${esc(name)}</b><small>${esc(t(sub))}</small></a>`).join('');
+    : `<a class="game plain" href="${href}" style="--c1:${c1};--c2:${c2}"><span class="glyph">${glyph}</span><b>${esc(name)}</b><small>${esc(t(sub))}</small></a>`;
+  $('#games').innerHTML = GAMES.map(card).join('');
+  $('#games2').innerHTML = GAMES2D.map(card).join('');
   $('#langs').innerHTML = LANGS.map(([c,name]) =>
     `<button class="${c===L?'on':''}" data-l="${c}" lang="${c}">${name}<small>${c.toUpperCase()}</small></button>`).join('');
   drawChecklist(); drawPlaces(); drawWx(); tick();

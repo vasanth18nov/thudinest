@@ -74,7 +74,17 @@ en: {
   pl_atm:"ATM", pd_atm:"Cash points around Thudiyalur.",
   pl_petrol:"Petrol", pd_petrol:"Fuel stations nearby.",
   pl_junction:"Coimbatore Junction", pd_junction:"The main railway station.",
-  pl_airport:"Coimbatore Airport", pd_airport:"International airport at Peelamedu."
+  pl_airport:"Coimbatore Airport", pd_airport:"International airport at Peelamedu.",
+  play3_h2:"3D <em>games</em>",
+  play2_h2:"Quick <em>2D games</em>",
+  gs_quiz:"Quiz on Coimbatore",
+  gs_carrom:"Flick and pocket",
+  gs_ladders:"Paramapadham, up to 4 players",
+  gs_chess:"Play the computer",
+  gs_sudoku:"Number puzzle",
+  gs_words:"Find hidden words",
+  gs_2048:"Slide and merge",
+  gs_jump:"Run and jump"
 },
 
 ta: {
@@ -145,7 +155,17 @@ ta: {
   pl_atm:"ATM", pd_atm:"துடியலூரைச் சுற்றி பணம் எடுக்கும் இடங்கள்.",
   pl_petrol:"பெட்ரோல் பங்க்", pd_petrol:"அருகிலுள்ள எரிபொருள் நிலையங்கள்.",
   pl_junction:"கோயம்புத்தூர் ஜங்ஷன்", pd_junction:"முக்கிய ரயில் நிலையம்.",
-  pl_airport:"கோயம்புத்தூர் விமான நிலையம்", pd_airport:"பீளமேட்டில் உள்ள சர்வதேச விமான நிலையம்."
+  pl_airport:"கோயம்புத்தூர் விமான நிலையம்", pd_airport:"பீளமேட்டில் உள்ள சர்வதேச விமான நிலையம்.",
+  play3_h2:"3D <em>விளையாட்டுகள்</em>",
+  play2_h2:"எளிய <em>2D விளையாட்டுகள்</em>",
+  gs_quiz:"கோவை பற்றிய வினாடி வினா",
+  gs_carrom:"சுண்டி அடித்து குழியில் போடு",
+  gs_ladders:"பரமபதம், 4 பேர் வரை",
+  gs_chess:"கணினியுடன் விளையாடு",
+  gs_sudoku:"எண் புதிர்",
+  gs_words:"மறைந்த சொற்களைக் கண்டுபிடி",
+  gs_2048:"நகர்த்தி இணை",
+  gs_jump:"ஓடு, குதி"
 },
 
 hi: {
@@ -219,7 +239,17 @@ hi: {
   pl_atm:"ATM", pd_atm:"थुडियलूर के आसपास ATM।",
   pl_petrol:"पेट्रोल पंप", pd_petrol:"पास के पेट्रोल पंप।",
   pl_junction:"कोयंबटूर जंक्शन", pd_junction:"मुख्य रेलवे स्टेशन।",
-  pl_airport:"कोयंबटूर एयरपोर्ट", pd_airport:"पीलमेडु में अंतरराष्ट्रीय एयरपोर्ट।"
+  pl_airport:"कोयंबटूर एयरपोर्ट", pd_airport:"पीलमेडु में अंतरराष्ट्रीय एयरपोर्ट।",
+  play3_h2:"3D <em>गेम</em>",
+  play2_h2:"आसान <em>2D गेम</em>",
+  gs_quiz:"कोयंबटूर पर क्विज़",
+  gs_carrom:"फ़्लिक करें, पॉकेट करें",
+  gs_ladders:"परमपदम, 4 खिलाड़ी तक",
+  gs_chess:"कंप्यूटर से खेलें",
+  gs_sudoku:"नंबर पहेली",
+  gs_words:"छिपे शब्द ढूँढें",
+  gs_2048:"खिसकाएँ और जोड़ें",
+  gs_jump:"दौड़ें और कूदें"
 },
 
 ml: {
@@ -293,7 +323,17 @@ ml: {
   pl_atm:"ATM", pd_atm:"തുടിയലൂരിന് ചുറ്റുമുള്ള ATM-കൾ.",
   pl_petrol:"പെട്രോൾ പമ്പ്", pd_petrol:"അടുത്തുള്ള പെട്രോൾ പമ്പുകൾ.",
   pl_junction:"കോയമ്പത്തൂർ ജംഗ്ഷൻ", pd_junction:"പ്രധാന റെയിൽവേ സ്റ്റേഷൻ.",
-  pl_airport:"കോയമ്പത്തൂർ വിമാനത്താവളം", pd_airport:"പീളമേട്ടിലെ അന്താരാഷ്ട്ര വിമാനത്താവളം."
+  pl_airport:"കോയമ്പത്തൂർ വിമാനത്താവളം", pd_airport:"പീളമേട്ടിലെ അന്താരാഷ്ട്ര വിമാനത്താവളം.",
+  play3_h2:"3D <em>ഗെയിമുകൾ</em>",
+  play2_h2:"ലളിതമായ <em>2D ഗെയിമുകൾ</em>",
+  gs_quiz:"കോയമ്പത്തൂരിനെക്കുറിച്ചുള്ള ക്വിസ്",
+  gs_carrom:"തട്ടി കുഴിയിലാക്കൂ",
+  gs_ladders:"പരമപദം, 4 പേർ വരെ",
+  gs_chess:"കമ്പ്യൂട്ടറുമായി കളിക്കൂ",
+  gs_sudoku:"സംഖ്യാ പസിൽ",
+  gs_words:"ഒളിച്ച വാക്കുകൾ കണ്ടെത്തൂ",
+  gs_2048:"നീക്കി ചേർക്കൂ",
+  gs_jump:"ഓടൂ, ചാടൂ"
 },
 
 te: {
@@ -367,7 +407,17 @@ te: {
   pl_atm:"ATM", pd_atm:"తుడియలూర్ చుట్టూ ATMలు.",
   pl_petrol:"పెట్రోల్ బంక్", pd_petrol:"దగ్గర్లోని పెట్రోల్ బంకులు.",
   pl_junction:"కోయంబత్తూరు జంక్షన్", pd_junction:"ప్రధాన రైల్వే స్టేషన్.",
-  pl_airport:"కోయంబత్తూరు విమానాశ్రయం", pd_airport:"పీలమేడులోని అంతర్జాతీయ విమానాశ్రయం."
+  pl_airport:"కోయంబత్తూరు విమానాశ్రయం", pd_airport:"పీలమేడులోని అంతర్జాతీయ విమానాశ్రయం.",
+  play3_h2:"3D <em>గేమ్స్</em>",
+  play2_h2:"సులభమైన <em>2D గేమ్స్</em>",
+  gs_quiz:"కోయంబత్తూరుపై క్విజ్",
+  gs_carrom:"కొట్టి పాకెట్ చేయండి",
+  gs_ladders:"పరమపదం, 4 మంది వరకు",
+  gs_chess:"కంప్యూటర్‌తో ఆడండి",
+  gs_sudoku:"సంఖ్యల పజిల్",
+  gs_words:"దాగిన పదాలు వెతకండి",
+  gs_2048:"జరిపి కలపండి",
+  gs_jump:"పరిగెత్తండి, దూకండి"
 },
 
 kn: {
@@ -441,6 +491,16 @@ kn: {
   pl_atm:"ATM", pd_atm:"ತುಡಿಯಲೂರಿನ ಸುತ್ತಲಿನ ATMಗಳು.",
   pl_petrol:"ಪೆಟ್ರೋಲ್ ಬಂಕ್", pd_petrol:"ಹತ್ತಿರದ ಪೆಟ್ರೋಲ್ ಬಂಕ್‌ಗಳು.",
   pl_junction:"ಕೊಯಮತ್ತೂರು ಜಂಕ್ಷನ್", pd_junction:"ಮುಖ್ಯ ರೈಲು ನಿಲ್ದಾಣ.",
-  pl_airport:"ಕೊಯಮತ್ತೂರು ವಿಮಾನ ನಿಲ್ದಾಣ", pd_airport:"ಪೀಳಮೇಡುನಲ್ಲಿರುವ ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ."
+  pl_airport:"ಕೊಯಮತ್ತೂರು ವಿಮಾನ ನಿಲ್ದಾಣ", pd_airport:"ಪೀಳಮೇಡುನಲ್ಲಿರುವ ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ.",
+  play3_h2:"3D <em>ಆಟಗಳು</em>",
+  play2_h2:"ಸುಲಭ <em>2D ಆಟಗಳು</em>",
+  gs_quiz:"ಕೊಯಮತ್ತೂರು ಕುರಿತ ರಸಪ್ರಶ್ನೆ",
+  gs_carrom:"ಹೊಡೆದು ಪಾಕೆಟ್ ಮಾಡಿ",
+  gs_ladders:"ಪರಮಪದ, 4 ಆಟಗಾರರವರೆಗೆ",
+  gs_chess:"ಕಂಪ್ಯೂಟರ್ ಜೊತೆ ಆಡಿ",
+  gs_sudoku:"ಸಂಖ್ಯೆ ಒಗಟು",
+  gs_words:"ಅಡಗಿದ ಪದಗಳನ್ನು ಹುಡುಕಿ",
+  gs_2048:"ಸರಿಸಿ ಸೇರಿಸಿ",
+  gs_jump:"ಓಡಿ, ಜಿಗಿಯಿರಿ"
 }
 };

@@ -1,6 +1,6 @@
 /* Thudinest guest app service worker.
    Bump VERSION whenever you change files under /app/ so phones pick up the new copy. */
-const VERSION = 'th-app-v7';
+const VERSION = 'th-app-v8';
 const SHELL = [
   '/app/', '/app/i18n.js', '/app/manifest.webmanifest',
   '/app/icons/icon-192.png', '/app/icons/icon-512.png',
