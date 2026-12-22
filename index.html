@@ -11407,7 +11407,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 /* Guest app link: /?play=<game> opens one game on its own (see /app/ Play tab). */
 (function () {
   var m = location.search.match(/[?&]play=([a-z0-9]+)/);
-  var ok = ['trivia','carrom','ladders','chess','sudoku','wordpuzzle','g2048','platformer'];
+  var ok = ['trivia','carrom','ladders','chess','sudoku','wordpuzzle','g2048'];
   if (!m || ok.indexOf(m[1]) < 0 || !document.getElementById('screen-' + m[1])) return;
   window.TH_APP_GAME = true;
   document.documentElement.classList.add('th-app-game');
