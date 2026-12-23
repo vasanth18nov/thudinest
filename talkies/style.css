@@ -69,3 +69,4 @@ input[type=range]{accent-color:var(--stamp);flex:1;min-width:140px}input[type=co
  .btn{padding-inline:13px}.bds{grid-template-columns:repeat(3,minmax(0,1fr))}.pick select{max-width:100%;flex:1 1 104px;width:0}}
 @media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}.sel.wide input[type=text]{min-width:0;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#result{width:100%;max-height:420px;background:#050508;display:block}

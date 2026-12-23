@@ -625,7 +625,7 @@ A studio that makes a talking tiger video from a voiceover, entirely in the brow
 - Recording: `MediaRecorder` in `js/app.js`, with the pasted script shown as a teleprompter; silence at both ends is trimmed.
 - `js/voice.js`: mouth movement from the sound, sharpened by the words. `js/director.js`: reads the prompt and plans scenes, poses, reactions and camera.
 - `js/brain.worker.js`: Whisper (words) and CLIP (what a picture shows) through transformers.js from jsDelivr, downloaded once and run on the device.
-- `js/export.js`: MP4 through WebCodecs and `vendor/mp4-muxer.mjs` (MIT). Fonts: Anek Latin and Tamil (SIL Open Font License).
+- `js/export.js`: MP4 through WebCodecs and `vendor/mp4-muxer.mjs` (MIT). Sound is always AAC, made by `vendor/aac-encoder.worker.js` (from @mediabunny/aac-encoder 1.66.8, MPL 2.0, with FFmpeg's encoder, LGPL 2.1), never Opus, and is decoded and checked before saving. Fonts: Anek Latin and Tamil (SIL Open Font License).
 - Uploaded pictures are kept in the visitor's own browser (IndexedDB). Nothing is sent to a server.
 - After editing a script or the stylesheet, raise its `?v=` number.
 - Memory: phones (`SMALL` in `js/app.js`) never load a listening model by themselves, keep fewer pictures on the graphics chip and use Whisper tiny on request. The current voiceover, script and prompt are kept in IndexedDB and restored after a refresh or crash; if a visit dies while a model is loading, automatic listening is switched off on that device.

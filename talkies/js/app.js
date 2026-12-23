@@ -5,7 +5,7 @@ import { decode, mono16k, analyse, applyWords, alignScript, toSentences } from '
 import { plan, POSES, SHOTS, REACTS, LABELS } from './director.js?v=5';
 import { frame, overlay, captionGroups, colourOf, signTexture, buildReacts, SIZES, TAIL } from './timeline.js?v=5';
 import { ask, release } from './brain.js?v=5';
-import { exportMp4, mixAudio } from './export.js?v=5';
+import { exportMp4, mixAudio } from './export.js?v=7';
 
 // Phones give a page far less memory than a computer, so they get a lighter setup.
 const SMALL = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) || (navigator.deviceMemory || 8) <= 4;
@@ -169,10 +169,10 @@ $('music').onchange = async e => { const f = e.target.files[0]; e.target.value =
 // ---------- save
 let stopper = null, url = null;
 $('save').onclick = async () => {
-  if (stopper) { stopper.abort(); return; } stop(); S.busy = true; stopper = new AbortController(); const b = $('save'); b.textContent = 'Stop saving'; $('done').hidden = true; say($('xsay'), 'Mixing the sound'); bar($('xbar'), 0);
+  if (stopper) { stopper.abort(); return; } stop(); S.busy = true; stopper = new AbortController(); const b = $('save'); b.textContent = 'Stop saving'; $('result').pause(); $('done').hidden = true; say($('xsay'), 'Mixing and checking the sound'); bar($('xbar'), 0);
   try { const [W, H] = SIZES[$('format').value], c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { alpha: false }); await document.fonts.load('800 40px "Anek"'); await document.fonts.load('800 40px "Anek Tamil"', 'அ');
     const audio = await mixAudio(S.voice, S.music, D.dur), blob = await exportMp4({ canvas: c, dur: D.dur, fps: 30, audio, signal: stopper.signal, draw: t => { g.drawImage(E.render(frame(D, t, W, H)), 0, 0); overlay(g, D, t, W, H); }, onProgress: (v, s) => { bar($('xbar'), v); say($('xsay'), `Filming ${Math.round(v * 100)}%${s > 2 ? `, about ${s > 90 ? Math.round(s / 60) + ' minutes' : Math.round(s) + ' seconds'} left` : ''}. Keep this tab open.`); } });
-    if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('dl').href = url; $('done').hidden = false; const f = new File([blob], 'tiger talkies.mp4', { type: 'video/mp4' }); $('share').hidden = !navigator.canShare?.({ files: [f] }); $('share').onclick = () => navigator.share({ files: [f] }).catch(() => { }); say($('xsay'), `Your video is ready: ${W} by ${H}, ${mmss(D.dur)}, ${(blob.size / 1e6).toFixed(1)} MB.`); window.__last = blob;
+    if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('dl').href = url; $('done').hidden = false; $('result').src = url; const f = new File([blob], 'tiger talkies.mp4', { type: 'video/mp4' }); $('share').hidden = !navigator.canShare?.({ files: [f] }); $('share').onclick = () => navigator.share({ files: [f] }).catch(() => { }); say($('xsay'), `Your video is ready: ${W} by ${H}, ${mmss(D.dur)}, ${(blob.size / 1e6).toFixed(1)} MB, sound checked. Play it here before you download.`); window.__last = blob;
   } catch (e) { say($('xsay'), e.name === 'AbortError' ? 'Stopped. Nothing was saved.' : e.message, e.name !== 'AbortError'); }
   bar($('xbar'), null); S.busy = false; stopper = null; b.textContent = 'Save the video'; paintAt(S.t);
 };
