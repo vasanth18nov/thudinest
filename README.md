@@ -615,3 +615,15 @@ josiyam/        ← Thudinest Josiyam: South Indian Jathagam in English/Tamil (e
 images/         ← add your property photos here
 README.md       ← this file
 ```
+
+## Talkies (`/talkies/`)
+
+A studio that makes a talking tiger video from a voiceover, entirely in the browser.
+
+- `js/engine.js`: one WebGL 2 shader warps a still picture (jaw, eyelids, gaze, brows, smile, ears, breathing) and draws the teeth and tongue.
+- `js/tiger.js` and `tiger/`: six sitting poses with hand placed face points (pixels, 1362 x 1636), cut out with his chair.
+- `js/voice.js`: mouth movement from the sound, sharpened by the words. `js/director.js`: reads the prompt and plans scenes, poses, reactions and camera.
+- `js/brain.worker.js`: Whisper (words) and CLIP (what a picture shows) through transformers.js from jsDelivr, downloaded once and run on the device.
+- `js/export.js`: MP4 through WebCodecs and `vendor/mp4-muxer.mjs` (MIT). Fonts: Anek Latin and Tamil (SIL Open Font License).
+- Uploaded pictures are kept in the visitor's own browser (IndexedDB). Nothing is sent to a server.
+- After editing a script or the stylesheet, raise its `?v=` number.

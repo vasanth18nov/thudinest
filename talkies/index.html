@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thudinest Talkies: give the tiger a voice</title>
+<meta name="description" content="Upload a voiceover and describe the video. A tiger in a suit speaks it, reacts to it and changes scenes to match. Free, in your browser.">
+<meta name="theme-color" content="#123f39">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://thudinest.com/talkies/">
+<meta property="og:title" content="Thudinest Talkies"><meta property="og:description" content="Upload a voiceover. The tiger speaks it, reacts and sets the scenes."><meta property="og:image" content="https://thudinest.com/talkies/og.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://thudinest.com/talkies/"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <h1>Talkies <span lang="ta">டாக்கீஸ்</span></h1>
+  <p>Give the tiger a voice. He speaks it, reacts to it and changes the scene to match.</p>
+  <a class="home" href="/">Back to Thudinest</a>
+</header>
+<main>
+  <section class="hall" aria-label="Preview">
+    <div class="screen" id="screen" data-f="9:16"><canvas id="view" aria-label="Video preview"></canvas><div id="load" class="load">Waking the tiger</div></div>
+    <div class="reel">
+      <button id="play" class="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d="M7 4v16l13-8z"/></svg></button>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas id="wave"></canvas><i id="head"></i></div>
+      <output id="clock">0:00</output>
+    </div>
+  </section>
+
+  <div class="tickets">
+    <section class="tk pink"><b class="no" aria-hidden="true">1</b><div class="in">
+      <h2>Voiceover</h2>
+      <div class="row"><label class="btn main"><input type="file" id="voice" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.aac">Upload your voiceover</label><button class="btn" id="sample">Try the sample voice</button></div>
+      <p class="say" id="vsay" role="status">MP3, WAV or M4A, up to 5 minutes. It stays on this device.</p>
+      <div class="bar" id="vbar" hidden><i></i></div>
+      <details><summary>Paste the script for exact captions</summary><textarea id="script" rows="5" placeholder="Paste the words spoken in the recording. Best for Tamil, names and unusual words."></textarea><div class="row"><button class="btn" id="usescript">Match script to voice</button><label class="sel">Spoken in <select id="lang"><option value="">Detect it</option><option value="english">English</option><option value="tamil">Tamil</option><option value="malay">Malay</option><option value="hindi">Hindi</option></select></label></div></details>
+    </div></section>
+
+    <section class="tk yellow"><b class="no" aria-hidden="true">2</b><div class="in">
+      <h2><label for="prompt">Describe the video</label></h2>
+      <textarea id="prompt" rows="4" placeholder="Start in his library. Show the jungle when he talks about hunting, and end on a mountain. Calm and cinematic, yellow captions."></textarea>
+      <div class="row"><button class="btn main" id="direct">Make the scenes</button></div>
+      <ul class="notes" id="notes" aria-live="polite"></ul>
+      <details><summary>What you can ask for</summary><p>Places, in order: <em>start in the office, then the city, end on a beach</em>.<br>Places by topic: <em>show the jungle when he talks about survival</em>.<br>Exact times: <em>0:05 to 0:12 theatre stage</em>.<br>Mood: calm, fast, funny, dramatic, cinematic, warm.<br>Face: smiling, serious, surprised, curious, doubtful.<br>Pose: upright, pointing, thinking, leaning, relaxed, fingers together.<br>Camera: close up, medium, wide. Frame: vertical, square, 16:9.</p></details>
+    </div></section>
+
+    <section class="tk blue"><b class="no" aria-hidden="true">3</b><div class="in">
+      <h2>Backgrounds</h2>
+      <div class="row"><label class="btn main"><input type="file" id="bgs" accept="image/*" multiple>Add your pictures</label></div>
+      <p class="say" id="bsay" role="status">Name each one by what it shows, like “temple” or “kitchen”. The prompt finds them by name.</p>
+      <div class="bds" id="bds"></div>
+    </div></section>
+
+    <section class="tk peach"><b class="no" aria-hidden="true">4</b><div class="in">
+      <h2>Scenes</h2>
+      <p class="say" id="ssay">Your scenes appear here. Change any of them by hand.</p>
+      <ol class="scenes" id="scenes"></ol>
+    </div></section>
+
+    <section class="tk white"><b class="no" aria-hidden="true">5</b><div class="in">
+      <h2>Finish and save</h2>
+      <div class="grid">
+        <label class="sel">Frame <select id="format"><option>9:16</option><option>1:1</option><option>16:9</option></select></label>
+        <label class="sel">Look <select id="grade"><option value="natural">Natural</option><option value="film">Cinematic</option><option value="warm">Warm</option><option value="dark">Dark</option><option value="bright">Bright</option><option value="soft">Soft</option></select></label>
+        <label class="sel">Captions <select id="caps"><option value="1">On</option><option value="">Off</option></select></label>
+        <label class="sel">Spoken word <input type="color" id="capcol" value="#ffd23f"></label>
+        <label class="sel wide">Closing words on screen <input type="text" id="endtext" maxlength="40" value="thudinest.com"></label>
+        <label class="sel wide">Glowing sign behind him <input type="text" id="sign" maxlength="24" value="" placeholder="Leave empty for none"></label>
+        <label class="sel wide">Mouth movement <input type="range" id="mouth" min="0.5" max="1.4" step="0.05" value="1"></label>
+        <div class="wide row"><label class="btn"><input type="file" id="music" accept="audio/*">Add quiet music</label><span class="say" id="msay">Optional. It dips under his voice and fades out at the end.</span></div>
+      </div>
+      <button class="go" id="save" disabled>Save the video</button>
+      <div class="bar" id="xbar" hidden><i></i></div>
+      <p class="say" id="xsay" role="status">Upload a voiceover first.</p>
+      <div class="row" id="done" hidden><a class="btn main" id="dl" download="tiger talkies.mp4">Download MP4</a><button class="btn" id="share" hidden>Share</button></div>
+    </div></section>
+  </div>
+</main>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
