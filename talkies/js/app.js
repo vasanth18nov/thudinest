@@ -1,9 +1,9 @@
-import { Engine } from './engine.js?v=1';
-import { TIGER } from './tiger.js?v=1';
+import { Engine } from './engine.js?v=3';
+import { TIGER } from './tiger.js?v=3';
 import { BUILTIN, paint } from './backdrops.js?v=1';
-import { decode, mono16k, analyse, applyWords, alignScript, toSentences } from './voice.js';
-import { plan, POSES, SHOTS, REACTS, LABELS } from './director.js';
-import { frame, overlay, captionGroups, colourOf, signTexture, buildReacts, SIZES, TAIL } from './timeline.js';
+import { decode, mono16k, analyse, applyWords, alignScript, toSentences } from './voice.js?v=3';
+import { plan, POSES, SHOTS, REACTS, LABELS } from './director.js?v=3';
+import { frame, overlay, captionGroups, colourOf, signTexture, buildReacts, SIZES, TAIL } from './timeline.js?v=3';
 import { ask } from './brain.js?v=1';
 import { exportMp4, mixAudio } from './export.js?v=1';
 
@@ -128,7 +128,7 @@ $('save').onclick = async () => {
   try { const m = JSON.parse(localStorage.getItem('talkies') || 'null'); if (m) { $('endtext').value = m.e ?? ''; $('sign').value = m.s ?? ''; } } catch { }
   try {
     E = new Engine(); const lib = await image('tiger/library.jpg'), lc = document.createElement('canvas'); lc.width = lib.naturalWidth; lc.height = lib.naturalHeight; lc.getContext('2d').drawImage(lib, 0, 0);
-    addBd({ id: 'library', name: 'His library', soft: true, tags: 'library study books bookshelf home wood lamp'.split(' ') }, lc); const one = await image(TIGER.files[0]); char.poses[0].tex = E.texture(one, one.naturalWidth, one.naturalHeight); rebuild(); paintAt(1); $('load').hidden = true; requestAnimationFrame(loop);
+    addBd({ id: 'library', name: 'His library', soft: true, tags: 'library study books bookshelf home wood lamp'.split(' ') }, lc); const one = await image(TIGER.files[0]); char.poses[0].tex = E.texture(one, one.naturalWidth, one.naturalHeight); const ch = await image(TIGER.chair); char.chair = E.texture(ch, ch.naturalWidth, ch.naturalHeight); rebuild(); paintAt(1); $('load').hidden = true; requestAnimationFrame(loop);
     await Promise.all(TIGER.files.slice(1).map(async (f, i) => { const m = await image(f); char.poses[i + 1].tex = E.texture(m, m.naturalWidth, m.naturalHeight); }));
     for (const b of BUILTIN) { await new Promise(r => setTimeout(r)); addBd({ ...b }, paint(b.id)); }
     for (const r of await store('readonly', s => s.getAll())) try { addBd({ ...r, mine: true }, await fileCanvas(r.blob)); } catch { } drawBds(); if (S.A) direct(); window.__ready = 1;

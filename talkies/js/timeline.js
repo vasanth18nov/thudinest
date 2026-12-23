@@ -1,6 +1,6 @@
 // Works out every frame: who is on screen, how they sit, where the head and eyes go.
-import { at } from './voice.js';
-import { POSES, GRADES, REACTS, feel } from './director.js';
+import { at } from './voice.js?v=3';
+import { POSES, GRADES, REACTS, feel } from './director.js?v=3';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 const drift = (t, s) => (Math.sin(t * .83 + s) + .6 * Math.sin(t * 1.37 + s * 2.1) + .35 * Math.sin(t * 2.51 + s * 3.7)) / 1.95;
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -28,8 +28,8 @@ export function buildReacts(D) { // a reaction for every sentence, eased in and 
 
 // D: { scenes, A (voice), dur, chars, bds(Map id->{tex,avg}), format, both, grade }
 export function frame(D, t, W, H) {
-  const S = D.scenes; let i = S.findIndex(s => t < s.end); if (i < 0) i = S.length - 1; const s = S[i], lt = t - s.start, L = s.end - s.start, B = D.bds.get(s.bd);
-  const k = sm(0, 1, lt / L), zoom = s.push > 0 ? mix(1, 1.055, k) : mix(1.055, 1, k), end = D.voiceEnd;
+  const S = D.scenes; let i = S.findIndex(s => t < s.end); if (i < 0) i = S.length - 1; const s = S[i], B = D.bds.get(s.bd);
+  const zoom = 1.02, end = D.voiceEnd;
   const F = { w: W, h: H, t, chars: [], scene: s, index: i, grade: GRADES[D.grade] || {}, clear: [.05, .04, .04] };
   F.fade = Math.min(sm(0, .22, t), 1 - sm(D.dur - .75, D.dur - .08, t));
   const im = D.char.poses[s.pose] || D.char.poses[0];
@@ -37,17 +37,17 @@ export function frame(D, t, W, H) {
     const e = { smile: 0, furrow: 0, squint: 0, browL: 0, browR: 0, startle: 0, sneer: 0, ear: 0, pitch: 0, yaw: 0, tilt: 0 };
     for (const r of D.reacts || []) { if (t < r.a - .1 || t > r.b + .6) continue; const v = r.v * sm(r.a, r.a + .28, t) * (1 - sm(r.b - .05, r.b + .5, t)) * (.86 + .14 * Math.sin(t * 2.1 + r.a)), f = REACTS[r.k].f; for (const z in f) e[z] += f[z] * v; }
     const live = t <= end + .1 ? 1 : 0, jaw = live * at(D.A.jaw, t + .035) * (D.mouth ?? 1), wide = live * at(D.A.wide, t + .035), em = live * at(D.A.emph, t + .02), sp = live * at(D.A.loud, t), sd = (s.seed || 0) % 100, act = .45 + .55 * sp;
-    let [sc, cx, cy] = placeFor(im, s.shot, W, H); const asp = im.tex.w / im.tex.h, piv = im.rig.nose; cx += piv[0] * sc * (1 - zoom); cy += piv[1] * sc * (1 - zoom); sc *= zoom; if (sc * asp >= W) cx = clamp(cx, W - sc * asp, 0); if (cy + sc < H) cy = H - sc;
+    let [sc, cx, cy] = placeFor({ tex: im.tex, rig: D.char.poses[0].rig }, s.shot, W, H); const asp = im.tex.w / im.tex.h, piv = D.char.poses[0].rig.nose; cx += piv[0] * sc * (1 - zoom); cy += piv[1] * sc * (1 - zoom); sc *= zoom; if (sc * asp >= W) cx = clamp(cx, W - sc * asp, 0); if (cy + sc < H) cy = H - sc;
     const nod = t > end ? .55 * Math.exp(-(((t - end - .7) / .26) ** 2)) : 0, look = Math.floor(t / 1.7 + sd), g0 = hash(look + sd), g1 = hash(look + sd + 9), se = sm(0, .06, (t / 1.7 + sd) % 1), p = POSES[s.pose].p;
     const flick = Math.max(0, 1 - Math.abs((t % 5.3) - 2.2 - hash(Math.floor(t / 5.3)) * 1.4) / .13), side = hash(Math.floor(t / 5.3) + 5) > .5;
     const pop = clamp(em * 1.5 - .25, 0, .8);
-    F.chars.push({ tex: im.tex, rig: im.rig, place: [sc, cx, cy, .0028 * drift(t * .7, sd)], feather: W > H * 1.2 ? .05 : 0,
+    F.chars.push({ tex: im.tex, chair: D.char.chair, rig: im.rig, place: [sc, cx, cy, 0], feather: W > H * 1.2 ? .05 : 0,
       head: [.015 * drift(t, sd + 1) * act + .012 * em + e.tilt, .32 * drift(t * .8, sd + 4) * act + e.yaw, p.pitch + .2 * drift(t * .9, sd + 7) + .55 * em + nod + e.pitch, .03 * em + .01 * drift(t * 1.1, sd)],
       breath: Math.sin(t * 1.55 + sd) * .5 + .5, jaw, wide: wide * (1 - .4 * Math.max(0, e.smile)) + .35 * e.smile * Math.min(1, jaw * 3), blink: clamp(Math.max(.03, blinkAt(t, sd, [s.start + .06, end + 1.0].filter(x => x > .3))) - .0, 0, 1),
       browL: e.browL + pop * .5, browR: e.browR + pop * .5, furrow: e.furrow, squint: clamp(e.squint + .12 * sp, 0, 1), smile: e.smile, sneer: e.sneer + .25 * pop, startle: e.startle, ears: [(e.ear * .6 + (side ? flick : 0)), (e.ear * .6 + (side ? 0 : flick))],
       gaze: [(g0 > .74 ? (g1 - .5) * 1.0 : (g1 - .5) * .22) * se, (g0 - .5) * .2], tint: (B ? B.tint : [1, 1, 1]).map(x => x * 1.2), rim: B ? B.rim : [0, 0, 0], shade: .9 });
   }
-  if (B && B.tex) F.bg = { tex: B.tex, zoom: 1.05 * (1 + (zoom - 1) * .45), blur: B.soft ? 5 : D.blur ?? 15, dim: .94, pan: [.008 * drift(t * .3, i), .006 * drift(t * .27, i + 3)] };
+  if (B && B.tex) F.bg = { tex: B.tex, zoom: 1.05 * (1 + (zoom - 1) * .45), blur: B.soft ? 5 : D.blur ?? 15, dim: .94, pan: [0, 0] };
   if (D.sign && B && !B.noSign) F.sign = { tex: D.sign, w: W * (H > W ? .5 : .26), y: H * (H > W ? .135 : .12) };
   return F;
 }
