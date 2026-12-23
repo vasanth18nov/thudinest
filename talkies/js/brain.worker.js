@@ -7,10 +7,11 @@ const track = (id, label) => { const f = {}; return p => { if (p.status === 'pro
 const norm = t => { const [n, d] = t.dims, o = []; for (let i = 0; i < n; i++) { const v = Array.from(t.data.slice(i * d, i * d + d)), m = Math.hypot(...v) || 1; o.push(v.map(x => x / m)); } return o; };
 const CLIP = 'Xenova/clip-vit-base-patch32';
 const ops = {
-  async hear({ pcm, language }, id) {
-    const load = dev => pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { device: dev, dtype: dev === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8', progress_callback: track(id, 'Downloading the listening model, first time only') });
+  async hear({ pcm, language, small }, id) {
+    if (small) env.backends.onnx.wasm.numThreads = 1;
+    const load = dev => pipeline('automatic-speech-recognition', small ? 'onnx-community/whisper-tiny_timestamped' : 'onnx-community/whisper-base_timestamped', { device: dev, dtype: dev === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8', progress_callback: track(id, 'Downloading the listening model, first time only') });
     const run = async p => p(pcm, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, ...(language ? { language, task: 'transcribe' } : {}) });
-    let p, r; const g = await hasGpu();
+    let p, r; const g = !small && await hasGpu();
     try { p = await once('asr', () => load(g ? 'webgpu' : 'wasm')); postMessage({ id, progress: { label: 'Listening to the voiceover' } }); r = await run(p); if (g && !r.text.trim()) throw new Error('empty'); }
     catch (e) { if (!g) throw e; delete M.asr; p = await once('asr', () => load('wasm')); postMessage({ id, progress: { label: 'Listening to the voiceover' } }); r = await run(p); }
     return (r.chunks || []).map(c => ({ text: c.text.trim(), start: c.timestamp[0], end: c.timestamp[1] ?? c.timestamp[0] + .3 })).filter(w => w.text);

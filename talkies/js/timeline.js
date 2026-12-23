@@ -1,6 +1,6 @@
 // Works out every frame: who is on screen, how they sit, where the head and eyes go.
-import { at } from './voice.js?v=4';
-import { POSES, GRADES, REACTS, feel } from './director.js?v=4';
+import { at } from './voice.js?v=5';
+import { POSES, GRADES, REACTS, feel } from './director.js?v=5';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 const drift = (t, s) => (Math.sin(t * .83 + s) + .6 * Math.sin(t * 1.37 + s * 2.1) + .35 * Math.sin(t * 2.51 + s * 3.7)) / 1.95;
 const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

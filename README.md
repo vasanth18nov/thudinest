@@ -628,3 +628,4 @@ A studio that makes a talking tiger video from a voiceover, entirely in the brow
 - `js/export.js`: MP4 through WebCodecs and `vendor/mp4-muxer.mjs` (MIT). Fonts: Anek Latin and Tamil (SIL Open Font License).
 - Uploaded pictures are kept in the visitor's own browser (IndexedDB). Nothing is sent to a server.
 - After editing a script or the stylesheet, raise its `?v=` number.
+- Memory: phones (`SMALL` in `js/app.js`) never load a listening model by themselves, keep fewer pictures on the graphics chip and use Whisper tiny on request. The current voiceover, script and prompt are kept in IndexedDB and restored after a refresh or crash; if a visit dies while a model is loading, automatic listening is switched off on that device.
