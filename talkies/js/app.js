@@ -25,8 +25,10 @@ const bar = (el, v) => { el.hidden = v == null; if (v != null) el.firstElementCh
 const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('A picture did not load. Refresh the page to try again.')); i.src = src; });
 
 // ---------- small store for your own pictures
-const db = new Promise(ok => { try { const r = indexedDB.open('talkies', 2); r.onupgradeneeded = () => { for (const n of ['bd', 'job']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
-const store = async (mode, f, n = 'bd') => { const d = await db; if (!d) return []; return new Promise(ok => { try { const x = d.transaction(n, mode), r = f(x.objectStore(n)); x.oncomplete = () => ok(r?.result ?? []); x.onerror = x.onabort = () => ok([]); } catch { ok([]); } }); };
+// Two small databases, opened without a version number, so a second open tab can never block this one.
+const openDb = name => new Promise(ok => { setTimeout(() => ok(null), 3000); try { const r = indexedDB.open(name); r.onupgradeneeded = () => r.result.createObjectStore(name === 'talkies' ? 'bd' : 'job', { keyPath: 'id' }); r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
+const dbs = { bd: openDb('talkies'), job: openDb('talkies voice') };
+const store = async (mode, f, n = 'bd') => { const d = await dbs[n]; if (!d) return []; return new Promise(ok => { try { const x = d.transaction(n, mode), r = f(x.objectStore(n)); x.oncomplete = () => ok(r?.result ?? []); x.onerror = x.onabort = () => ok([]); } catch { ok([]); } }); };
 // The voiceover in progress is kept on this device, so a refresh or a crash never loses it.
 let job = null; const saveJob = o => { if (o) job = { id: 1, ...job, ...o }; if (job?.blob) store('readwrite', q => q.put(job), 'job'); }; const dropJob = () => { job = null; store('readwrite', q => q.clear(), 'job'); };
 
