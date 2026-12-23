@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://thudinest.com/talkies/">
 <meta property="og:title" content="Thudinest Talkies"><meta property="og:description" content="Upload a voiceover. The tiger speaks it, reacts and sets the scenes."><meta property="og:image" content="https://thudinest.com/talkies/og.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://thudinest.com/talkies/"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -31,10 +31,10 @@
   <div class="tickets">
     <section class="tk pink"><b class="no" aria-hidden="true">1</b><div class="in">
       <h2>Voiceover</h2>
-      <div class="row"><label class="btn main"><input type="file" id="voice" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.aac">Upload your voiceover</label><button class="btn" id="sample">Try the sample voice</button></div>
+      <div class="row"><label class="btn main"><input type="file" id="voice" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.aac">Upload your voiceover</label><button class="btn" id="sample">Try the sample voice</button><label class="sel">Spoken in <select id="lang"><option value="english">English</option><option value="tamil">Tamil</option><option value="malay">Malay</option><option value="hindi">Hindi</option></select></label></div>
       <p class="say" id="vsay" role="status">MP3, WAV or M4A, up to 5 minutes. It stays on this device.</p>
       <div class="bar" id="vbar" hidden><i></i></div>
-      <details><summary>Paste the script for exact captions</summary><textarea id="script" rows="5" placeholder="Paste the words spoken in the recording. Best for Tamil, names and unusual words."></textarea><div class="row"><button class="btn" id="usescript">Match script to voice</button><label class="sel">Spoken in <select id="lang"><option value="">Detect it</option><option value="english">English</option><option value="tamil">Tamil</option><option value="malay">Malay</option><option value="hindi">Hindi</option></select></label></div></details>
+      <details><summary>Paste the script for exact captions</summary><textarea id="script" rows="5" placeholder="Paste the words spoken in the recording. Best for Tamil, names and unusual words."></textarea><div class="row"><button class="btn" id="usescript">Match script to voice</button></div></details>
     </div></section>
 
     <section class="tk yellow"><b class="no" aria-hidden="true">2</b><div class="in">
@@ -77,6 +77,6 @@
     </div></section>
   </div>
 </main>
-<script type="module" src="js/app.js?v=1"></script>
+<script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>

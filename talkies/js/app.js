@@ -8,7 +8,7 @@ import { ask } from './brain.js?v=1';
 import { exportMp4, mixAudio } from './export.js?v=1';
 
 const $ = id => document.getElementById(id), view = $('view'), vg = view.getContext('2d');
-const S = { voice: null, A: null, words: null, heard: null, music: null, plan: null, bds: new Map(), playing: false, t: 0, busy: false, take: 0 };
+const S = { file: false, voice: null, A: null, words: null, heard: null, music: null, plan: null, bds: new Map(), playing: false, t: 0, busy: false, take: 0 };
 let E, D = null; const char = { name: 'Tiger', poses: TIGER.rigs.map(rig => ({ rig, tex: null })) };
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const say = (el, t, bad) => { el.textContent = t; el.classList.toggle('bad', !!bad); };
@@ -57,8 +57,9 @@ async function takeVoice(buf, words) {
   } catch (err) { if (me !== S.take) return; bar($('vbar'), null); console.warn(err); say($('vsay'), S.words ? 'The listening model could not load, so the pasted script is used.' : 'The listening model could not load. He still speaks. Paste the script below for captions and scene matching.', !S.words); if (!S.words) document.querySelector('.pink details').open = true; }
 }
 const tooLong = b => { if (b.duration > 305) throw new Error('This recording is longer than 5 minutes. Trim it and upload again.'); if (b.duration < .5) throw new Error('This recording is too short.'); return b; };
-$('voice').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; say($('vsay'), 'Opening ' + f.name); $('script').value = ''; try { let b; try { b = await decode(await f.arrayBuffer()); } catch { throw new Error('This file could not be read. Save it as MP3, WAV or M4A and try again.'); } await takeVoice(tooLong(b)); } catch (x) { say($('vsay'), x.message, true); } };
-$('sample').onclick = async () => { $('sample').disabled = true; try { const [a, w] = await Promise.all([fetch('tiger/sample.mp3').then(r => r.arrayBuffer()), fetch('tiger/sample.json').then(r => r.json())]); $('script').value = w.map(x => x.text).join(' '); if (!$('prompt').value.trim()) $('prompt').value = 'Start in his library, show the jungle when he talks about the hunt, the office when he talks about work, and end in the library. Cinematic, yellow captions.'; await takeVoice(await decode(a), w); play(); } catch { say($('vsay'), 'The sample did not load. Check your connection and try again.', true); } $('sample').disabled = false; };
+$('voice').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; say($('vsay'), 'Opening ' + f.name); $('script').value = ''; try { let b; try { b = await decode(await f.arrayBuffer()); } catch { throw new Error('This file could not be read. Save it as MP3, WAV or M4A and try again.'); } S.file = true; await takeVoice(tooLong(b)); } catch (x) { say($('vsay'), x.message, true); } };
+$('lang').onchange = () => { if (S.file && S.voice) { $('script').value = ''; takeVoice(S.voice); } };
+$('sample').onclick = async () => { $('sample').disabled = true; try { const [a, w] = await Promise.all([fetch('tiger/sample.mp3').then(r => r.arrayBuffer()), fetch('tiger/sample.json').then(r => r.json())]); $('script').value = w.map(x => x.text).join(' '); if (!$('prompt').value.trim()) $('prompt').value = 'Start in his library, show the jungle when he talks about the hunt, the office when he talks about work, and end in the library. Cinematic, yellow captions.'; S.file = false; await takeVoice(await decode(a), w); play(); } catch { say($('vsay'), 'The sample did not load. Check your connection and try again.', true); } $('sample').disabled = false; };
 $('usescript').onclick = async () => { if (!S.A) return say($('vsay'), 'Upload the voiceover first, then match the script.', true); const t = $('script').value.trim(); if (!t) return; S.words = alignScript(t, S.A, S.heard); applyWords(S.A, S.words); await direct(); say($('vsay'), `Script matched, ${S.words.length} words.`); };
 
 // ---------- the director
