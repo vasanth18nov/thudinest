@@ -21,12 +21,12 @@ void main(){
 
 const CH = `#version 300 es
 precision highp float; in vec2 f; out vec4 o;
-uniform sampler2D tex; uniform vec2 res; uniform vec4 place; uniform float asp;
+uniform sampler2D tex, texb; uniform float mixb; uniform vec2 res; uniform vec4 place; uniform float asp;
 uniform vec2 eL,eR,nose,mL,mM,mR,chin,neck,earL,earR; uniform float eyeR;
-uniform vec4 head; uniform float breath,jaw,wide,blinkL,blinkR,browL,browR,furrow,squint,smile,sneer,startle,feather,still,scene,gain,flipx,shade; uniform vec2 gaze,ears; uniform vec4 crop;
+uniform vec4 head; uniform float breath,jaw,wide,blinkL,blinkR,browL,browR,furrow,squint,smile,sneer,startle,feather,still,over,scene,gain,flipx,shade; uniform vec2 gaze,ears; uniform vec4 crop;
 uniform int teeth; uniform vec3 tint, rim; uniform float shadow;
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
-vec4 samp(vec2 q,float b){ vec2 uv=(q-crop.xy)/crop.zw; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.); return textureLod(tex,uv,max(0.,log2(float(textureSize(tex,0).y)/(place.x*crop.w))+b)); }
+vec4 samp(vec2 q,float b){ vec2 uv=(q-crop.xy)/crop.zw; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.); float l=max(0.,log2(float(textureSize(tex,0).y)/(place.x*crop.w))+b); vec4 k=textureLod(tex,uv,l); return mixb>0.?mix(k,textureLod(texb,uv,l),mixb):k; }
 float alo(vec2 q,float l){ vec2 uv=(q-crop.xy)/crop.zw; vec2 e=step(vec2(0.),uv)*step(uv,vec2(1.)); return textureLod(tex,clamp(uv,0.,1.),l).a*e.x*e.y; }
 float shade8(vec2 so){ float a=0.; for(int i=0;i<12;i++){ float k=sqrt((float(i)+.5)/12.)*.045, t=float(i)*2.39996; a+=alo(so+k*vec2(cos(t),sin(t)),4.); } return a/12.; }
 float bump(vec2 q,vec2 c,float r){ vec2 d=(q-c)/r; return exp(-dot(d,d)); }
@@ -77,7 +77,7 @@ void main(){
     float n1=bump(q,nose-ex*mw*.62,mw*.5), n2=bump(q,nose+ex*mw*.62,mw*.5); q+=ey*(n1+n2)*mw*.15*sneer; }
   float lash=eye(q,eL,ex,ey,blinkL)+eye(q,eR,ex,ey,blinkR);
   // mouth
-  vec2 r=q-mM; float u=dot(r,ex), v=dot(r,ey);
+  vec2 r=q-mM; float u=dot(r,ex), v=dot(r,ey), veil=0.; vec2 q0=q;
   float WL=max(dot(mM-mL,ex),.01), WR=max(dot(mR-mM,ex),.01), W=u<0.?WL:WR;
   float ws=1.+wide*.13; float un=u/(W*ws);
   { float g=exp(-pow(v/(fh*.45),2.))*exp(-pow(max(abs(un)-1.,0.)*2.2,2.)); u=mix(u,u/ws,g); }
@@ -87,13 +87,14 @@ void main(){
   float lift=A*.15*P, yT=l-lift, yB=l+A*P, inside=0., vs=v;
   if(v<yT){ vs=v+lift*smoothstep(l-nsd*1.1,yT,v); }
   else {
-    float lo=l, hi=max(v,l), fade=max(C*1.1,A*2.1), G=1.-smoothstep(.55,1.75,abs(un));
+    float lo=l, hi=max(v,l), fade=over>.5?C*40.:max(C*1.1,A*2.1), G=1.-smoothstep(.55,1.75,abs(un));
     for(int i=0;i<11;i++){ float m=(lo+hi)*.5, z=m-l; float J=mix(P,G,smoothstep(0.,C*.9,z))*(1.-smoothstep(C*.95,C*.95+fade,z)); if(m+A*J>v) hi=m; else lo=m; }
     vs=(lo+hi)*.5;
+    if(over>.5){ float zb=C*1.06*sqrt(max(0.,1.-un*un/3.4)); veil=smoothstep(-C*.10,C*.10,vs-l-zb)*step(l,v); } // the beard slides over the collar
     inside=smoothstep(-px*.4,px*1.6,v-yT)*smoothstep(-px*.4,px*1.6,yB-v)*step(abs(un),1.);
   }
   q=mM+ex*u+ey*vs;
-  vec4 c=samp(q,-.6);
+  vec4 c=samp(q,-.6); if(veil>0.) c=mix(c,samp(q0,-.6),veil);
   if(shadow>0.){ vec2 so=p-vec2(-.012,.02); o=vec4(0.,0.,0.,shade8(so)*shadow); return; }
   c.rgb*=1.-lash*.55;
   if(inside>0.){
@@ -202,9 +203,10 @@ export class Engine {
     for (const c of F.chars || []) {
       const r = c.rig, L = c.layers; this.use(this.p.ch, L.head.t, res, 1);
       const v = { asp: c.asp, place: c.place, eL: r.eyeL, eR: r.eyeR, nose: r.nose, mL: r.mouthL, mM: r.mouthM, mR: r.mouthR, chin: r.chin, neck: r.neck, eyeR: r.eyeSize,
-        gain: r.open ?? .7, teeth: r.teeth ?? 1, scene: 0, flipx: 0, shade: c.shade ?? 1, tint: c.tint || [1, 1, 1], rim: c.rim || [0, 0, 0], feather: c.feather || 0,
+        gain: r.open ?? .7, teeth: r.teeth ?? 1, scene: 0, flipx: 0, shade: c.shade ?? 1, tint: c.tint || [1, 1, 1], rim: c.rim || [0, 0, 0], feather: c.feather || 0, over: c.over || 0,
         head: c.head || [0, 0, 0, 0], breath: 0, jaw: c.jaw || 0, wide: c.wide || 0, blinkL: c.blink || 0, blinkR: c.blink || 0, browL: c.browL || 0, browR: c.browR || 0, furrow: c.furrow || 0, squint: c.squint || 0, smile: c.smile || 0, sneer: c.sneer || 0, startle: c.startle || 0, ears: c.ears || [0, 0], earL: r.earL || [-9, -9], earR: r.earR || [-9, -9], gaze: c.gaze || [0, 0] };
-      const put = (x, still, shadow) => { if (!x) return; gl.bindTexture(gl.TEXTURE_2D, x.t); this.set(this.p.ch, { ...v, crop: x.crop, still, shadow, rim: still === 1 && x === L.front ? [0, 0, 0] : v.rim }); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      const put = (x, still, shadow) => { if (!x) return; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.b || x.t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.t); this.set(this.p.ch, { ...v, texb: 1, mixb: x.mix || 0, crop: x.crop, still, shadow, rim: still === 1 && x === L.front ? [0, 0, 0] : v.rim }); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      if (c.film) { put(c.film, 1, 0); put(L.head, 0, 0); continue; } // real footage over the still room
       put(c.chair, 1, .42); put(L.head, 0, .42); // soft shadows on the backdrop
       put(c.chair, 1, 0); put(L.body, 1, 0); put(L.head, 0, 0); put(L.front, 1, 0);
     }

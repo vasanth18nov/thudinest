@@ -70,3 +70,11 @@ input[type=range]{accent-color:var(--stamp);flex:1;min-width:140px}input[type=co
 @media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}.sel.wide input[type=text]{min-width:0;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #result{width:100%;max-height:420px;background:#050508;display:block}
+
+/* choosing the tiger */
+.cast{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}.cast legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cast label{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:14px;border:3px solid var(--ink);cursor:pointer;min-width:0;position:relative}.cast img{width:84px;height:84px;object-fit:cover;display:block}
+.cast input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.cast span{font-size:16px;line-height:1.25;padding:6px 10px 6px 0}.cast b{display:block;font-size:21px;font-weight:750;font-stretch:112%;line-height:1.1;margin-bottom:3px}
+.cast label:has(:checked){background:var(--ink);color:#fff}.cast label:has(:checked) b{color:var(--yellow)}.cast label:has(:focus-visible){outline:3px solid var(--stamp);outline-offset:3px}.cast label:not(:has(:checked)):hover{background:#17163a14}
+body:not([data-tiger=poses]) :is([data-for=poses],.tk.blue),body[data-tiger=poses] [data-for=film]{display:none}
+@media(max-width:560px){.cast{gap:8px}.cast label{grid-template-columns:52px minmax(0,1fr);gap:9px}.cast img{width:52px;height:100%;min-height:78px}.cast b{font-size:18px}.cast span{font-size:14.5px;padding:7px 6px 7px 0}}

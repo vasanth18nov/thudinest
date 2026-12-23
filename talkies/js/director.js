@@ -95,6 +95,7 @@ export function readPrompt(prompt, bds, chars) {
     else if ((m = s.match(/(\d+)\s*(?:to|-|–)\s*(\d+)\s*(?:s|sec|secs|seconds)\b/))) c.range = [+m[1], +m[2]];
     if ((m = s.match(/scene\s*(\d+)/))) c.scene = +m[1] - 1;
     if ((m = s.match(/(?:when(?:ever)?|while|as|if|on the part|for the part|during the part|part)\s+(?:(?:he|she|it|they|we|i|the\s+\w+|\w+)\s+)?(?:is\s+|are\s+|gets?\s+to\s+)?(?:talk(?:s|ing)?|speak(?:s|ing)?|say(?:s|ing)?|mention(?:s|ing)?|tell(?:s|ing)?|explain(?:s|ing)?|reach(?:es)?|about)\s*(?:about|of|on|the part about)?\s+(.+?)(?=,|\s+(?:show|use|switch|cut|go|move|change|put|we see|the background|background|in the|it should)\b|$)/))) { c.when = m[1]; s = s.replace(m[0], ' '); }
+    if ((m = s.match(/\b(?:when(?:ever)?|while|if)\b[^.,;]{0,14}\b(?:asks?|asking|questions?)\b(?:[^.,;]{0,10}\bquestions?\b)?/))) { c.when = 'a question'; c.asks = true; s = s.replace(m[0], ' '); }
     if (/\b(start|starts|starting|begin|begins|open|opens|opening|intro|hook|first)\b/.test(s)) c.pos = 'start'; else if (/\b(end|ends|ending|finish|finishes|finally|outro|last)\b/.test(s)) c.pos = 'end'; else c.pos = 'next';
     c.pose = pose(s); c.shot = shot(s); c.react = react(s);
     const rank = bds.map(b => [direct(s, b), b]).filter(x => x[0] >= 1).sort((a, b) => b[0] - a[0]);
@@ -135,6 +136,7 @@ export function plan(ctx) {
     for (const c of P.cues) {
       if (c.scene != null) set(c.scene, c, 1);
       else if (c.range) scenes.forEach((s, i) => { const m = (s.start + s.end) / 2; if (m >= c.range[0] && m < c.range[1]) set(i, c, 1); });
+      else if (c.asks) { const q = scenes.map((s, i) => /\?/.test(s.text) ? i : -1).filter(i => i >= 0); if (q.length) q.forEach(i => set(i, c, 1)); else P.notes.push('No question was heard in the voiceover'); }
       else if (c.when) { const T = toks(c.when); const sc = scenes.map((s, i) => { const W = toks(s.text); return [T.reduce((a, t) => a + (W.some(w => w === t || (t.length > 3 && w.startsWith(t)) || (w.length > 3 && t.startsWith(w))) ? 1 : 0), 0) + (ctx.simText ? Math.max(0, ctx.simText(s.text, c.when) - .86) * 8 : 0), i]; }); const top = Math.max(...sc.map(x => x[0])); if (top >= .5) sc.filter(x => x[0] >= Math.max(.5, top * .75)).forEach(x => set(x[1], c, 1)); else P.notes.push(`Could not find "${c.when.trim()}" in the voiceover`); }
     }
     const seq = P.cues.filter(c => c.scene == null && !c.range && !c.when);
@@ -154,7 +156,7 @@ export function plan(ctx) {
   // 3. pose, shot and speaker from how the line is said
   const used = []; let last = -1, lastShot = '', sp = both ? 0 : typeof P.cast === 'number' ? P.cast : (ctx.speaker || 0);
   scenes.forEach((s, i) => {
-    const t = s.text, end = i === n - 1; let pz = s.pose ?? P.pose;
+    s.ask = { pose: s.pose, likes: P.pose, shot: s.shot || P.shot }; const t = s.text, end = i === n - 1; let pz = s.pose ?? P.pose;
     if (pz == null) { const want = []; const add = (re, l) => { if (re.test(t)) want.push(...l); };
       if (i === 0) want.push(0, 5, 18); if (end) want.push(5, 7, 4);
       add(/\?/, [2, 14, 16, 13]); add(/\b(stop|wait|never|wrong|don't|do not|no)\b/i, [6, 8, 20]); add(/\b(remember|brain|mind|idea|secret|know|learn|memory|smart)\b/i, [12, 14, 19]); add(/\b(must|strong|power|fight|win|wins|discipline|hard|quit|hunt)\b/i, [8, 20, 1]); add(/\b(give|share|help|thank|welcome|friend|offer)\b/i, [7, 11]); add(/^(but|however|well|sure|honestly|maybe)\b/i, [16, 17, 3]); add(/\b(because|reason|means|first|second|percent|exactly|\d+)\b/i, [10, 9, 5]); add(/\b(you|your|look|listen)\b/i, [1, 7, 9]); add(/!/, [1, 20, 8]);

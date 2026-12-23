@@ -1,11 +1,12 @@
-import { Engine } from './engine.js?v=5';
+import { Engine } from './engine.js?v=8';
 import { TIGER } from './tiger.js?v=5';
 import { BUILTIN, paint } from './backdrops.js?v=5';
 import { decode, mono16k, analyse, applyWords, alignScript, toSentences } from './voice.js?v=5';
-import { plan, POSES, SHOTS, REACTS, LABELS } from './director.js?v=5';
-import { frame, overlay, captionGroups, colourOf, signTexture, buildReacts, SIZES, TAIL } from './timeline.js?v=5';
+import { plan, readPrompt, POSES, SHOTS, REACTS, LABELS } from './director.js?v=8';
+import { frame as posed, overlay, captionGroups, colourOf, signTexture, buildReacts, SIZES, TAIL } from './timeline.js?v=8';
+import * as Film from './film.js?v=8';
 import { ask, release } from './brain.js?v=5';
-import { exportMp4, mixAudio } from './export.js?v=7';
+import { exportMp4, mixAudio } from './export.js?v=8';
 
 // Phones give a page far less memory than a computer, so they get a lighter setup.
 const SMALL = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) || (navigator.deviceMemory || 8) <= 4;
@@ -14,7 +15,11 @@ if (keep.get('talkies-busy')) { keep.set('talkies-manual', '1'); keep.set('talki
 addEventListener('pagehide', () => keep.set('talkies-busy', null));
 const $ = id => document.getElementById(id), view = $('view'), vg = view.getContext('2d');
 const S = { file: false, voice: null, A: null, words: null, heard: null, music: null, plan: null, bds: new Map(), playing: false, t: 0, busy: false, take: 0 };
-let E, D = null;
+let E, D = null, reel = null;
+// Two tigers: the filmed one (main) and the picture one with 21 poses and any background.
+let mode = keep.get('talkies-tiger') === 'poses' ? 'poses' : 'film';
+const frame = (D, t, W, H) => D.film ? Film.frame(D, t, W, H) : posed(D, t, W, H);
+const ready = t => D.film ? reel.need(Film.framesAt(D, t)) : null;
 // Pictures stay compressed in memory. Only the poses in use sit on the graphics chip, newest last.
 const char = { name: 'Tiger', asp: TIGER.aspect, poses: TIGER.poses, hot: new Map(),
   get(i) { let k = char.poses[i]?.img ? i : 0; const p = char.poses[k]; if (!p?.img) return null; let L = char.hot.get(k); if (L) char.hot.delete(k); else { L = {}; for (const n in p.img) L[n] = { ...E.texture(p.img[n], p.img[n].naturalWidth, p.img[n].naturalHeight), crop: p.files[n].crop }; while (char.hot.size >= (SMALL ? 3 : 7)) { const [o, x] = char.hot.entries().next().value; for (const n in x) E.free(x[n]); char.hot.delete(o); } } char.hot.set(k, L); return { rig: p.rig, layers: L }; },
@@ -91,7 +96,7 @@ const tooLong = b => { if (b.duration > 305) throw new Error('This recording is 
 $('voice').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; say($('vsay'), 'Opening ' + f.name); if (!S.typed) $('script').value = ''; try { let b; try { b = await decode(await f.arrayBuffer()); } catch { throw new Error('This file could not be read. Save it as MP3, WAV or M4A and try again.'); } tooLong(b); const cut = await fullLength(f, b.duration); S.file = true; job = null; saveJob({ blob: f, lang: $('lang').value }); await takeVoice(b); if (cut) say($('vsay'), cut, true); } catch (x) { say($('vsay'), x.message, true); } };
 $('script').oninput = () => { S.typed = !!$('script').value.trim(); };
 $('lang').onchange = () => { if (S.file && S.voice) { if (!S.typed) $('script').value = ''; takeVoice(S.voice); } };
-$('sample').onclick = async () => { $('sample').disabled = true; try { const [a, w] = await Promise.all([fetch('tiger/sample.mp3').then(r => r.arrayBuffer()), fetch('tiger/sample.json').then(r => r.json())]); S.typed = false; $('script').value = w.map(x => x.text).join(' '); if (!$('prompt').value.trim()) $('prompt').value = 'Start in his library, show the jungle when he talks about the hunt, the office when he talks about work, and end in the library. Cinematic, yellow captions.'; S.file = false; dropJob(); await takeVoice(await decode(a), w); play(); } catch { say($('vsay'), 'The sample did not load. Check your connection and try again.', true); } $('sample').disabled = false; };
+$('sample').onclick = async () => { $('sample').disabled = true; try { const [a, w] = await Promise.all([fetch('tiger/sample.mp3').then(r => r.arrayBuffer()), fetch('tiger/sample.json').then(r => r.json())]); S.typed = false; $('script').value = w.map(x => x.text).join(' '); if (!$('prompt').value.trim()) $('prompt').value = mode === 'film' ? 'Cinematic, yellow captions. Thinking when he asks a question.' : 'Start in his library, show the jungle when he talks about the hunt, the office when he talks about work, and end in the library. Cinematic, yellow captions.'; S.file = false; dropJob(); await takeVoice(await decode(a), w); play(); } catch { say($('vsay'), 'The sample did not load. Check your connection and try again.', true); } $('sample').disabled = false; };
 $('usescript').onclick = async () => { if (!S.A) return say($('vsay'), 'Upload the voiceover first, then match the script.', true); const t = $('script').value.trim(); if (!t) return; S.words = alignScript(t, S.A, S.heard); applyWords(S.A, S.words); S.typed = true; $('hear').hidden = true; saveJob({ words: S.words, script: t, typed: true }); await direct(); say($('vsay'), `Script matched, ${S.words.length} words.`); };
 
 // ---------- record on this device
@@ -116,12 +121,21 @@ $('ruse').onclick = async () => { $('rplay').pause(); booth(false); say($('vsay'
 
 // ---------- the director
 const vec = new Map();
-async function direct() {
+async function direct() { return mode === 'film' ? directFilm() : directPoses(); }
+async function directFilm() {
+  if (!S.A) return say($('vsay'), 'Upload a voiceover first. The gestures follow what he says.', true);
+  if (job && S.file) saveJob({ prompt: $('prompt').value }); const all = [...S.bds.values()], lib = all.filter(b => b.id === 'library'), sentences = toSentences(S.words, S.A), dur = S.voice.duration + TAIL, prompt = $('prompt').value;
+  const P = plan({ prompt, sentences, duration: dur, bds: all, chars: [char], seed: 11 }), Q = readPrompt(prompt, lib, [char]), away = Q.missing.length || P.cues.some(c => c.bd && c.bd !== 'library'); P.scenes.forEach(s => s.bd = 'library'); const odd = Film.direct(P.scenes); S.plan = P; adopt(P, prompt);
+  $('notes').replaceChildren(...Q.notes.filter(n => !/library/i.test(n)).map(n => li(n)), ...P.notes.filter(n => /^(Could not find|No question)/.test(n)).map(n => li(n, 1)), ...(away ? [li('The filmed tiger stays in his library. For other places, choose Picture tiger.', 1)] : []), ...(odd ? [li('That gesture was not filmed, so the closest fit is used.', 1)] : []));
+  rebuild(); $('save').disabled = false; say($('xsay'), 'Saves as MP4, ready for Shorts and Reels.');
+}
+const adopt = (P, prompt) => { if (P.format) $('format').value = P.format; if (P.captions != null) $('caps').value = P.captions ? '1' : ''; if (P.capColor) $('capcol').value = P.capColor; if (prompt.trim()) $('grade').value = P.grade; };
+async function directPoses() {
   if (!S.A) return say($('vsay'), 'Upload a voiceover first. The scenes follow what he says.', true);
   if (job && S.file) saveJob({ prompt: $('prompt').value }); const bds = [...S.bds.values()], sentences = toSentences(S.words, S.A), dur = S.voice.duration + TAIL, prompt = $('prompt').value; const ctx = { prompt, sentences, duration: dur, bds, chars: [char], seed: 11 };
   let P = plan(ctx); const seen = bds.filter(b => b.emb);
   if (seen.length > 1 && S.words && !SMALL && !keep.get('talkies-manual')) try { const need = [...new Set(P.scenes.map(s => s.text))].filter(t => t && !vec.has(t)); if (need.length) (await ask('text', { list: need })).forEach((v, i) => vec.set(need[i], v)); const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0); P = plan({ ...ctx, sim: (t, b) => { const v = vec.get(t); if (!v || !b.emb) return 0; const all = seen.map(q => dot(v, q.emb)), m = all.reduce((a, x) => a + x, 0) / all.length; return Math.min(.6, Math.max(0, (dot(v, b.emb) - m) * 12)); } }); } catch { /* names are enough */ }
-  S.plan = P; if (P.format) $('format').value = P.format; if (P.captions != null) $('caps').value = P.captions ? '1' : ''; if (P.capColor) $('capcol').value = P.capColor; if (prompt.trim()) $('grade').value = P.grade;
+  S.plan = P; adopt(P, prompt);
   $('notes').replaceChildren(...P.notes.map(n => li(n)), ...P.missing.map(m => li(`No “${m}” picture yet. Add one in Backgrounds.`, 1)));
   await Promise.all([...new Set(P.scenes.map(s => s.pose))].map(i => char.load(i)));
   rebuild(); $('save').disabled = false; say($('xsay'), 'Saves as MP4, ready for Shorts and Reels.');
@@ -134,33 +148,35 @@ function rebuild() {
   const st = $('sign').value.trim(); if (st !== signText) { E.free(signTex); signTex = st ? E.texture(signTexture(st)) : null; signText = st; }
   if (!S.plan) { D = idle(); return; }
   const dur = S.voice.duration + TAIL; D = { A: S.A, dur, voiceEnd: Math.min(S.voice.duration, S.A.speech[S.A.speech.length - 1][1]), scenes: S.plan.scenes, sentences: toSentences(S.words, S.A), char, bds: S.bds, grade: $('grade').value, captions: !!$('caps').value && !!S.words, capColor: $('capcol').value, groups: captionGroups(S.words, w, h), endText: $('endtext').value.trim(), sign: signTex, mouth: +$('mouth').value };
-  D.reacts = buildReacts(D); $('track').setAttribute('aria-valuemax', dur.toFixed(1)); listScenes(); wave(); paintAt(S.t);
+  D.reacts = buildReacts(D); if (mode === 'film') { D.film = true; D.reel = reel; D.sign = null; Film.prepare(D); } $('track').setAttribute('aria-valuemax', dur.toFixed(1)); listScenes(); wave(); paintAt(S.t);
 }
-function idle() { const n = 100, z = new Float32Array(n); return { A: { jaw: z, wide: z, emph: z, loud: z }, dur: 1e9, voiceEnd: 1e8, idle: true, scenes: [{ start: 0, end: 1e9, bd: 'library', pose: 0, shot: 'medium', seed: 5, push: 1, react: 'auto' }], sentences: [], reacts: [[3, 5.4, 'curious'], [8, 11, 'smile'], [14, 16.4, 'surprise'], [20, 23, 'doubt']].map(([a, b, k]) => ({ a, b, k, v: .8 })), char, bds: S.bds, grade: 'natural', sign: signTex }; }
+function idle() { const n = 100, z = new Float32Array(n); const I = { A: { jaw: z, wide: z, emph: z, loud: z }, dur: 1e9, voiceEnd: 1e8, idle: true, scenes: [{ start: 0, end: 1e9, bd: 'library', pose: 0, shot: 'medium', seed: 5, push: 1, react: 'auto' }], sentences: [], reacts: [[3, 5.4, 'curious'], [8, 11, 'smile'], [14, 16.4, 'surprise'], [20, 23, 'doubt']].map(([a, b, k]) => ({ a, b, k, v: .8 })), char, bds: S.bds, grade: 'natural', sign: signTex }; if (mode === 'film') { I.film = true; I.reel = reel; I.sign = null; Film.idle(I); } return I; }
 
 const opt = (o, v) => o.map(([k, n]) => { const e = document.createElement('option'); e.value = k; e.textContent = n; e.selected = String(k) === String(v); return e; });
 function listScenes() {
   const P = S.plan.scenes; say($('ssay'), `${P.length} scene${P.length > 1 ? 's' : ''}. Tap a picture to jump to it.`);
   $('scenes').replaceChildren(...P.map((s, i) => { const l = document.createElement('li'); l.className = 'sc'; const b = document.createElement('button'), c = document.createElement('canvas'); b.setAttribute('aria-label', `Go to scene ${i + 1}`); b.append(c); s.cv = c; b.onclick = () => seek(s.start + .05); const p = document.createElement('p'), t = document.createElement('b'); t.textContent = mmss(s.start); p.append(t, s.text || 'Speaking'); const q = document.createElement('div'); q.className = 'pick';
-    const mk = (lab, o, key, num) => { const x = document.createElement('select'); x.setAttribute('aria-label', `${lab} for scene ${i + 1}`); x.append(...opt(o, s[key])); x.onchange = async () => { s[key] = num ? +x.value : x.value; if (key === 'pose') await char.load(s.pose); D.reacts = buildReacts(D); thumb(s); seek(Math.min(s.end - .1, s.start + .6)); }; return x; };
-    q.append(mk('Background', [...S.bds.values()].map(b => [b.id, b.name]), 'bd'), mk('Pose', POSES.map((x, k) => [k, x.name]), 'pose', 1), mk('Face', [['auto', 'Face: auto'], ...Object.entries(REACTS).map(([k, r]) => [k, r.name])], 'react'), mk('Camera', ['wide', 'medium', 'close'].map(k => [k, SHOTS[k]]), 'shot')); l.append(b, p, q); s.li = l; return l; }));
+    const mk = (lab, o, key, num) => { const x = document.createElement('select'); x.setAttribute('aria-label', `${lab} for scene ${i + 1}`); x.append(...opt(o, s[key])); x.onchange = async () => { s[key] = num ? +x.value : x.value; if (key === 'pose') await char.load(s.pose); D.reacts = buildReacts(D); if (D.film) { Film.prepare(D); P.forEach(q => thumb(q)); } else thumb(s); seek(Math.min(s.end - .1, s.start + .6)); }; return x; };
+    q.append(...(D.film ? [mk('Gesture', Object.entries(Film.MOVES).map(([k, m]) => [k, m.name]), 'move')] : [mk('Background', [...S.bds.values()].map(b => [b.id, b.name]), 'bd'), mk('Pose', POSES.map((x, k) => [k, x.name]), 'pose', 1)]), mk('Face', [['auto', 'Face: auto'], ...Object.entries(REACTS).map(([k, r]) => [k, r.name])], 'react'), mk('Camera', ['wide', 'medium', 'close'].map(k => [k, SHOTS[k]]), 'shot')); l.append(b, p, q); s.li = l; return l; }));
   P.forEach((s, i) => setTimeout(() => S.plan && S.plan.scenes === P && thumb(s), 30 + i * 25));
 }
-function thumb(s) { const [w, h] = SIZES[$('format').value], k = 164 / w, W = 164, H = Math.round(h * k); s.cv.width = W; s.cv.height = H; const t = Math.min(s.end - .05, s.start + Math.min(1.1, (s.end - s.start) / 2)); s.cv.getContext('2d').drawImage(E.render(frame(D, t, W, H)), 0, 0); }
+let line = Promise.resolve(); // small pictures are made one after another
+function thumb(s) { const go = D; line = line.then(async () => { if (D !== go || S.busy) return; const t = Math.min(s.end - .05, s.start + Math.min(D.film ? 2 : 1.1, (s.end - s.start) * .62)); await ready(t); if (D === go && !S.busy) thumbNow(s, t); }).catch(() => { }); }
+function thumbNow(s, t) { const [w, h] = SIZES[$('format').value], k = 164 / w, W = 164, H = Math.round(h * k); s.cv.width = W; s.cv.height = H; s.cv.getContext('2d').drawImage(E.render(frame(D, t, W, H)), 0, 0); }
 const HUE = ['#f4b7c3', '#f6d766', '#a8d2e8', '#f7ba8c', '#cfe4d6'];
 function wave() { const c = $('wave'), r = c.getBoundingClientRect(), W = c.width = Math.max(200, Math.round(r.width * 2)), H = c.height = 108, g = c.getContext('2d'); g.clearRect(0, 0, W, H); if (!D || D.idle) return; const pk = D.A.peaks, m = Math.max(...pk) || 1; for (let x = 0; x < W; x += 4) { const t = x / W * D.dur, v = t < D.A.duration ? pk[Math.floor(t / D.A.duration * pk.length)] / m : 0, i = D.scenes.findIndex(s => t < s.end); g.fillStyle = HUE[(i < 0 ? D.scenes.length - 1 : i) % 5]; const h = Math.max(3, v * H * .84); g.fillRect(x, (H - h) / 2, 2.6, h); } g.fillStyle = '#fff'; D.scenes.slice(1).forEach(s => g.fillRect(s.start / D.dur * W - 1, 0, 2, 9)); }
 
 // ---------- playback
 let ac, src, mus, t0 = 0;
-function paintAt(t) { if (!D || S.busy) return; if (!S.playing && !D.idle) t = Math.max(.6, Math.min(t, D.dur - .9)); const W = view.width, H = view.height; vg.drawImage(E.render(frame(D, t, W, H)), 0, 0); if (!D.idle) overlay(vg, D, t, W, H); }
+function paintAt(t) { if (!D || S.busy) return; if (!S.playing && !D.idle) t = Math.max(.6, Math.min(t, D.dur - .9)); const W = view.width, H = view.height; if (D.film) { reel.want(Film.ahead(D, t, S.playing || D.idle ? .55 : 0)); if (!S.playing && !D.idle && !Film.framesAt(D, t).every(k => reel.tex.has(k))) { const d = D; ready(t).then(() => D === d && !S.playing && paintAt(S.t)).catch(() => { }); } if (reel.near(Film.framesAt(D, t)[0]) == null) return; } vg.drawImage(E.render(frame(D, t, W, H)), 0, 0); if (!D.idle) overlay(vg, D, t, W, H); }
 function ui() { if (!D || D.idle) return; $('head').style.left = Math.min(100, S.t / D.dur * 100) + '%'; $('clock').textContent = `${mmss(S.t)} / ${mmss(D.dur)}`; $('track').setAttribute('aria-valuenow', S.t.toFixed(1)); const i = D.scenes.findIndex(s => S.t < s.end); if (i !== S.cur) { S.cur = i; D.scenes.forEach((s, k) => s.li?.classList.toggle('on', k === i)); } }
-function play() { if (!D || D.idle) return S.voice ? say($('vsay'), 'Still reading the sound. Press play again in a moment.') : say($('vsay'), 'Record or upload a voiceover, or try the sample.', true); if (S.busy) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (S.playing && ac.state === 'interrupted') stop(); }; } ac.resume(); if (S.t > D.dur - .1) S.t = 0; src = ac.createBufferSource(); src.buffer = S.voice; src.connect(ac.destination); t0 = ac.currentTime + .05 - S.t; if (S.t < S.voice.duration) src.start(ac.currentTime + .05, S.t); if (S.music) { mus = ac.createBufferSource(); const g = ac.createGain(); g.gain.value = .16; mus.buffer = S.music; mus.loop = true; mus.connect(g).connect(ac.destination); mus.start(ac.currentTime + .05, S.t % S.music.duration); g.gain.setValueAtTime(.16, Math.max(ac.currentTime, t0 + D.dur - 1.4)); g.gain.linearRampToValueAtTime(0, Math.max(ac.currentTime + .05, t0 + D.dur - .1)); } S.playing = true; $('playicon').setAttribute('d', 'M6 4h4v16H6zM14 4h4v16h-4z'); $('play').setAttribute('aria-label', 'Pause'); }
+function play() { if (!D || D.idle) return S.voice ? say($('vsay'), 'Still reading the sound. Press play again in a moment.') : say($('vsay'), 'Record or upload a voiceover, or try the sample.', true); if (S.busy) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (S.playing && ac.state === 'interrupted') stop(); }; } ac.resume(); if (S.t > D.dur - .1) S.t = 0; if (D.film) reel.want(Film.ahead(D, S.t, .5)); src = ac.createBufferSource(); src.buffer = S.voice; src.connect(ac.destination); t0 = ac.currentTime + .05 - S.t; if (S.t < S.voice.duration) src.start(ac.currentTime + .05, S.t); if (S.music) { mus = ac.createBufferSource(); const g = ac.createGain(); g.gain.value = .16; mus.buffer = S.music; mus.loop = true; mus.connect(g).connect(ac.destination); mus.start(ac.currentTime + .05, S.t % S.music.duration); g.gain.setValueAtTime(.16, Math.max(ac.currentTime, t0 + D.dur - 1.4)); g.gain.linearRampToValueAtTime(0, Math.max(ac.currentTime + .05, t0 + D.dur - .1)); } S.playing = true; $('playicon').setAttribute('d', 'M6 4h4v16H6zM14 4h4v16h-4z'); $('play').setAttribute('aria-label', 'Pause'); }
 function stop() { for (const s of [src, mus]) try { s?.stop(); } catch { } src = mus = null; S.playing = false; $('playicon').setAttribute('d', 'M7 4v16l13-8z'); $('play').setAttribute('aria-label', 'Play'); }
 function seek(t) { const p = S.playing; if (p) stop(); S.t = Math.max(0, Math.min(t, (D?.dur || 0) - .02)); ui(); if (p) play(); else paintAt(S.t); }
 $('play').onclick = () => S.playing ? stop() : play();
 const tr = $('track'); tr.onpointerdown = e => { if (!D || D.idle) return; tr.setPointerCapture(e.pointerId); const was = S.playing; if (was) stop(); const mv = e => { const r = tr.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * D.dur); }; mv(e); tr.onpointermove = mv; tr.onpointerup = tr.onpointercancel = () => { tr.onpointermove = tr.onpointerup = tr.onpointercancel = null; if (was) play(); }; };
 tr.onkeydown = e => { if (e.key === 'ArrowRight') seek(S.t + 1); else if (e.key === 'ArrowLeft') seek(S.t - 1); else if (e.key === ' ') { e.preventDefault(); $('play').click(); } };
-let last = 0; function loop(n) { requestAnimationFrame(loop); if (S.busy || !D || document.hidden) return; if (S.playing) { S.t = Math.max(0, ac.currentTime - t0); if (S.t >= D.dur) { stop(); S.t = 0; paintAt(.6); ui(); return; } if (n - last < 30) return; last = n; paintAt(S.t); ui(); } else if (D.idle && n - last > 38) { last = n; paintAt(1 + (n / 1000) % 26); } }
+let last = 0; function loop(n) { requestAnimationFrame(loop); if (S.busy || !D || document.hidden) return; if (S.playing) { S.t = Math.max(0, ac.currentTime - t0); if (S.t >= D.dur) { stop(); S.t = 0; paintAt(.6); ui(); return; } if (n - last < 30) return; last = n; paintAt(S.t); ui(); } else if (D.idle && n - last > 38) { last = n; paintAt(D.film ? .3 + (n / 1000) % 33 : 1 + (n / 1000) % 26); } }
 
 for (const id of ['format', 'grade', 'caps', 'capcol', 'endtext', 'sign', 'mouth']) $(id).onchange = () => { rebuild(); remember(); };
 const remember = () => { try { localStorage.setItem('talkies', JSON.stringify({ e: $('endtext').value, s: $('sign').value })); } catch { } };
@@ -171,23 +187,41 @@ let stopper = null, url = null;
 $('save').onclick = async () => {
   if (stopper) { stopper.abort(); return; } stop(); S.busy = true; stopper = new AbortController(); const b = $('save'); b.textContent = 'Stop saving'; $('result').pause(); $('done').hidden = true; say($('xsay'), 'Mixing and checking the sound'); bar($('xbar'), 0);
   try { const [W, H] = SIZES[$('format').value], c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { alpha: false }); await document.fonts.load('800 40px "Anek"'); await document.fonts.load('800 40px "Anek Tamil"', 'அ');
-    const audio = await mixAudio(S.voice, S.music, D.dur), blob = await exportMp4({ canvas: c, dur: D.dur, fps: 30, audio, signal: stopper.signal, draw: t => { g.drawImage(E.render(frame(D, t, W, H)), 0, 0); overlay(g, D, t, W, H); }, onProgress: (v, s) => { bar($('xbar'), v); say($('xsay'), `Filming ${Math.round(v * 100)}%${s > 2 ? `, about ${s > 90 ? Math.round(s / 60) + ' minutes' : Math.round(s) + ' seconds'} left` : ''}. Keep this tab open.`); } });
+    const audio = await mixAudio(S.voice, S.music, D.dur), blob = await exportMp4({ canvas: c, dur: D.dur, fps: D.film ? 24 : 30, audio, signal: stopper.signal, draw: async t => { if (D.film) { reel.want(Film.ahead(D, t, .3)); await ready(t); } g.drawImage(E.render(frame(D, t, W, H)), 0, 0); overlay(g, D, t, W, H); }, onProgress: (v, s) => { bar($('xbar'), v); say($('xsay'), `Filming ${Math.round(v * 100)}%${s > 2 ? `, about ${s > 90 ? Math.round(s / 60) + ' minutes' : Math.round(s) + ' seconds'} left` : ''}. Keep this tab open.`); } });
     if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); $('dl').href = url; $('done').hidden = false; $('result').src = url; const f = new File([blob], 'tiger talkies.mp4', { type: 'video/mp4' }); $('share').hidden = !navigator.canShare?.({ files: [f] }); $('share').onclick = () => navigator.share({ files: [f] }).catch(() => { }); say($('xsay'), `Your video is ready: ${W} by ${H}, ${mmss(D.dur)}, ${(blob.size / 1e6).toFixed(1)} MB, sound checked. Play it here before you download.`); window.__last = blob;
   } catch (e) { say($('xsay'), e.name === 'AbortError' ? 'Stopped. Nothing was saved.' : e.message, e.name !== 'AbortError'); }
   bar($('xbar'), null); S.busy = false; stopper = null; b.textContent = 'Save the video'; paintAt(S.t);
 };
+
+// ---------- which tiger
+async function wake() { // load what this tiger needs, then show him
+  $('load').hidden = false; $('load').textContent = 'Waking the tiger';
+  if (mode === 'film') { if (!reel) { const r = new Film.Reel(E, SMALL, 'tiger/film/'); await r.open(); reel = r; } const k = Math.floor(8.6 * 24); await Promise.all([k, k + 1, k + 2].map(i => reel.get(i))); }
+  else { await char.load(0); if (!char.chair) { const ch = await image(TIGER.chair); char.chair = { ...E.texture(ch, ch.naturalWidth, ch.naturalHeight), crop: [0, 0, TIGER.aspect, 1] }; } }
+  document.body.dataset.tiger = mode; for (const x of document.querySelectorAll('input[name=tiger]')) x.checked = x.value === mode; let n = 0; document.querySelectorAll('.tk').forEach(t => { if (mode === 'film' && t.classList.contains('blue')) return; t.querySelector('.no').textContent = ++n; });
+  rebuild(); paintAt(1); $('load').hidden = true;
+}
+async function spare() { // fetch the rest quietly, so nothing has to wait later
+  if (mode === 'film') await reel.all().catch(() => { }); else if (!SMALL) for (let i = 1; i < char.poses.length; i++) await char.load(i).catch(() => { });
+}
+async function choose(m) {
+  if (m === mode || S.busy) return; stop(); const was = mode; mode = m; keep.set('talkies-tiger', m); D = null; S.plan = null; $('scenes').replaceChildren(); $('done').hidden = true;
+  try { await wake(); if (S.A) await direct(); spare(); } catch (e) { mode = was; keep.set('talkies-tiger', was); await wake(); if (S.A) await direct(); say($('vsay'), e.message, true); }
+}
+document.querySelectorAll('input[name=tiger]').forEach(x => x.onchange = () => { if (S.busy) { document.querySelector(`input[name=tiger][value=${mode}]`).checked = true; return; } choose(x.value); });
 
 (async () => {
   try { const m = JSON.parse(localStorage.getItem('talkies') || 'null'); if (m) { $('endtext').value = m.e ?? ''; $('sign').value = m.s ?? ''; } } catch { }
   try {
     E = new Engine(); E.canvas.addEventListener('webglcontextlost', () => { stop(); const l = +keep.get('talkies-lost') || 0; if (Date.now() - l > 60000) { keep.set('talkies-lost', Date.now()); location.reload(); } else say($('vsay'), 'This device ran out of graphics memory. Close other tabs and refresh.', true); });
     const lib = await image('tiger/library.jpg');
-    addBd({ id: 'library', name: 'His library', soft: true, tags: 'library study books bookshelf home wood lamp'.split(' ') }, drawn(lib), () => drawn(lib)); await char.load(0); const ch = await image(TIGER.chair); char.chair = { ...E.texture(ch, ch.naturalWidth, ch.naturalHeight), crop: [0, 0, TIGER.aspect, 1] }; rebuild(); paintAt(1); $('load').hidden = true; requestAnimationFrame(loop);
+    addBd({ id: 'library', name: 'His library', soft: true, tags: 'library study books bookshelf home wood lamp'.split(' ') }, drawn(lib), () => drawn(lib));
+    try { await wake(); } catch (e) { if (mode !== 'film') throw e; console.warn(e); mode = 'poses'; await wake(); } requestAnimationFrame(loop);
     for (const b of BUILTIN) { await new Promise(r => setTimeout(r)); addBd({ ...b }, paint(b.id), () => paint(b.id)); }
     for (const r of await store('readonly', s => s.getAll())) try { const i = await image(URL.createObjectURL(r.blob)); addBd({ ...r, mine: true }, drawn(i), () => drawn(i)); } catch { } drawBds(); if (S.A) direct(); window.__ready = 1;
     const old = !S.voice && await store('readonly', q => q.get(1), 'job'); if (old?.blob && !S.voice) try { // pick up where the last visit stopped
       const b = await decode(await old.blob.arrayBuffer()); if (!S.voice) { job = old; S.file = true; S.typed = !!old.typed; $('script').value = old.script || ''; $('prompt').value ||= old.prompt || ''; if (old.lang) $('lang').value = old.lang; const auto = keep.get('talkies-manual'); if (!old.words) keep.set('talkies-manual', '1'); await takeVoice(b, old.words || null, old.trim); if (!auto && !window.__crashed) keep.set('talkies-manual', null); if (!old.words) say($('vsay'), window.__crashed ? 'The page ran out of memory while listening, so that step is now off. Your voiceover is back: press play, and paste the script below for captions.' : 'Your last voiceover is back. Press play.'); } } catch { dropJob(); }
-    if (!SMALL) for (let i = 1; i < char.poses.length; i++) await char.load(i).catch(() => { });
+    spare();
   } catch (e) { $('load').hidden = false; $('load').textContent = e.message; }
 })();
-window.__t = { S, E: () => E, D: () => D, frame, overlay, takeVoice, decode, direct };
+window.__t = { S, reel: () => reel, choose, mode: () => mode, E: () => E, D: () => D, frame, overlay, takeVoice, decode, direct };

@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Thudinest Talkies: give the tiger a voice</title>
-<meta name="description" content="Upload a voiceover and describe the video. A tiger in a suit speaks it, reacts to it and changes scenes to match. Free, in your browser.">
+<meta name="description" content="Upload a voiceover and describe the video. A tiger in a suit speaks it with real movement and gestures that follow the words. Free, in your browser.">
 <meta name="theme-color" content="#123f39">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://thudinest.com/talkies/">
 <meta property="og:title" content="Thudinest Talkies"><meta property="og:description" content="Upload a voiceover. The tiger speaks it, reacts and sets the scenes."><meta property="og:image" content="https://thudinest.com/talkies/og.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://thudinest.com/talkies/"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="top">
   <h1>Talkies <span lang="ta">டாக்கீஸ்</span></h1>
-  <p>Give the tiger a voice. He speaks it, reacts to it and changes the scene to match.</p>
+  <p>Give the tiger a voice. He speaks it, reacts to it and moves to match the words.</p>
   <a class="home" href="/">Back to Thudinest</a>
 </header>
 <main>
@@ -29,6 +29,10 @@
   </section>
 
   <div class="tickets">
+    <fieldset class="cast"><legend>Which tiger speaks</legend>
+      <label><input type="radio" name="tiger" value="film" checked><img src="tiger/film/card.webp" width="120" height="120" alt=""><span><b>Filmed tiger</b>Real movement, always in his library</span></label>
+      <label><input type="radio" name="tiger" value="poses"><img src="tiger/film/card2.webp" width="120" height="120" alt=""><span><b>Picture tiger</b>21 still poses, any background</span></label>
+    </fieldset>
     <section class="tk pink"><b class="no" aria-hidden="true">1</b><div class="in">
       <h2>Voiceover</h2>
       <div class="row"><button class="btn main" id="rec">Record your voice</button><label class="btn main"><input type="file" id="voice" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.aac">Upload a file</label><button class="btn" id="sample">Try the sample</button><label class="sel">Spoken in <select id="lang"><option value="english">English</option><option value="tamil">Tamil</option><option value="malay">Malay</option><option value="hindi">Hindi</option></select></label></div>
@@ -46,10 +50,11 @@
 
     <section class="tk yellow"><b class="no" aria-hidden="true">2</b><div class="in">
       <h2><label for="prompt">Describe the video</label></h2>
-      <textarea id="prompt" rows="4" placeholder="Start in his library. Show the jungle when he talks about hunting, and end on a mountain. Calm and cinematic, yellow captions."></textarea>
+      <textarea id="prompt" rows="4" placeholder="Calm and cinematic, yellow captions. Hand on chin when he asks a question, close up at the end."></textarea>
       <div class="row"><button class="btn main" id="direct">Make the scenes</button></div>
       <ul class="notes" id="notes" aria-live="polite"></ul>
-      <details><summary>What you can ask for</summary><p>Places, in order: <em>start in the office, then the city, end on a beach</em>.<br>Places by topic: <em>show the jungle when he talks about survival</em>.<br>Exact times: <em>0:05 to 0:12 theatre stage</em>.<br>Mood: calm, fast, funny, dramatic, cinematic, warm.<br>Face: smiling, serious, surprised, curious, doubtful.<br>Pose: upright, pointing, thinking, leaning, relaxed, fingers together, raised palm, open hand, fist, making a point, finger to temple, chin up, head tilt, hands on lap, fierce.<br>Camera: close up, medium, wide. Frame: vertical, square, 16:9.</p></details>
+      <details data-for="film"><summary>What you can ask for</summary><p>Gestures: <em>hand on chin</em>, <em>fingers together</em>, <em>finger to temple</em>, <em>head tilt</em>, or sitting calmly.<br>By topic: <em>finger to temple when he talks about memory</em>.<br>Exact times: <em>0:05 to 0:12 fingers together</em>.<br>Mood: calm, fast, funny, dramatic, cinematic, warm.<br>Face: smiling, serious, surprised, curious, doubtful.<br>Camera: close up, medium, wide. Frame: vertical, square, 16:9.</p></details>
+      <details data-for="poses"><summary>What you can ask for</summary><p>Places, in order: <em>start in the office, then the city, end on a beach</em>.<br>Places by topic: <em>show the jungle when he talks about survival</em>.<br>Exact times: <em>0:05 to 0:12 theatre stage</em>.<br>Mood: calm, fast, funny, dramatic, cinematic, warm.<br>Face: smiling, serious, surprised, curious, doubtful.<br>Pose: upright, pointing, thinking, leaning, relaxed, fingers together, raised palm, open hand, fist, making a point, finger to temple, chin up, head tilt, hands on lap, fierce.<br>Camera: close up, medium, wide. Frame: vertical, square, 16:9.</p></details>
     </div></section>
 
     <section class="tk blue"><b class="no" aria-hidden="true">3</b><div class="in">
@@ -73,7 +78,7 @@
         <label class="sel">Captions <select id="caps"><option value="1">On</option><option value="">Off</option></select></label>
         <label class="sel">Spoken word <input type="color" id="capcol" value="#ffd23f"></label>
         <label class="sel wide">Closing words on screen <input type="text" id="endtext" maxlength="40" value="thudinest.com"></label>
-        <label class="sel wide">Glowing sign behind him <input type="text" id="sign" maxlength="24" value="" placeholder="Leave empty for none"></label>
+        <label class="sel wide" data-for="poses">Glowing sign behind him <input type="text" id="sign" maxlength="24" value="" placeholder="Leave empty for none"></label>
         <label class="sel wide">Mouth movement <input type="range" id="mouth" min="0.5" max="1.4" step="0.05" value="1"></label>
         <div class="wide row"><label class="btn"><input type="file" id="music" accept="audio/*">Add quiet music</label><span class="say" id="msay">Optional. It dips under his voice and fades out at the end.</span></div>
       </div>
@@ -84,6 +89,6 @@
     </div></section>
   </div>
 </main>
-<script type="module" src="js/app.js?v=7"></script>
+<script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>
