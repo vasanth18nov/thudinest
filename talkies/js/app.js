@@ -1,15 +1,19 @@
-import { Engine } from './engine.js?v=3';
-import { TIGER } from './tiger.js?v=3';
+import { Engine } from './engine.js?v=4';
+import { TIGER } from './tiger.js?v=4';
 import { BUILTIN, paint } from './backdrops.js?v=1';
-import { decode, mono16k, analyse, applyWords, alignScript, toSentences } from './voice.js?v=3';
-import { plan, POSES, SHOTS, REACTS, LABELS } from './director.js?v=3';
-import { frame, overlay, captionGroups, colourOf, signTexture, buildReacts, SIZES, TAIL } from './timeline.js?v=3';
+import { decode, mono16k, analyse, applyWords, alignScript, toSentences } from './voice.js?v=4';
+import { plan, POSES, SHOTS, REACTS, LABELS } from './director.js?v=4';
+import { frame, overlay, captionGroups, colourOf, signTexture, buildReacts, SIZES, TAIL } from './timeline.js?v=4';
 import { ask } from './brain.js?v=1';
 import { exportMp4, mixAudio } from './export.js?v=1';
 
 const $ = id => document.getElementById(id), view = $('view'), vg = view.getContext('2d');
 const S = { file: false, voice: null, A: null, words: null, heard: null, music: null, plan: null, bds: new Map(), playing: false, t: 0, busy: false, take: 0 };
-let E, D = null; const char = { name: 'Tiger', poses: TIGER.rigs.map(rig => ({ rig, tex: null })) };
+let E, D = null;
+// Pictures stay compressed in memory. Only the poses in use sit on the graphics chip, newest last.
+const char = { name: 'Tiger', asp: TIGER.aspect, poses: TIGER.poses, hot: new Map(),
+  get(i) { let k = char.poses[i]?.img ? i : 0; const p = char.poses[k]; if (!p?.img) return null; let L = char.hot.get(k); if (L) char.hot.delete(k); else { L = {}; for (const n in p.img) L[n] = { ...E.texture(p.img[n], p.img[n].naturalWidth, p.img[n].naturalHeight), crop: p.files[n].crop }; while (char.hot.size >= 7) { const [o, x] = char.hot.entries().next().value; for (const n in x) E.free(x[n]); char.hot.delete(o); } } char.hot.set(k, L); return { rig: p.rig, layers: L }; },
+  load(i) { const p = char.poses[i]; return p.wait ??= Promise.all(Object.entries(p.files).map(async ([n, f]) => [n, await image(f.src)])).then(a => { p.img = Object.fromEntries(a); }).catch(e => { p.wait = null; throw e; }); } };
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const say = (el, t, bad) => { el.textContent = t; el.classList.toggle('bad', !!bad); };
 const bar = (el, v) => { el.hidden = v == null; if (v != null) el.firstElementChild.style.width = Math.round(v * 100) + '%'; };
@@ -44,7 +48,8 @@ async function look(list) { // recognise pictures so the prompt can find them ev
 }
 
 // ---------- voice
-async function takeVoice(buf, words) {
+async function takeVoice(buf, words, trim) {
+  if (trim) { const q = await analyse(await mono16k(buf)); if (q.speech.length) { const a = Math.max(0, q.speech[0][0] - .2), b = Math.min(buf.duration, q.speech[q.speech.length - 1][1] + .35), R = buf.sampleRate, n = Math.max(1, Math.floor((b - a) * R)), o = new AudioBuffer({ length: n, numberOfChannels: buf.numberOfChannels, sampleRate: R }); for (let c = 0; c < o.numberOfChannels; c++) o.copyToChannel(buf.getChannelData(c).subarray(Math.floor(a * R), Math.floor(a * R) + n), c); buf = o; } }
   const me = ++S.take; stop(); S.t = 0; S.voice = buf; S.heard = S.words = null; say($('vsay'), 'Reading the sound'); $('save').disabled = true; $('done').hidden = true;
   const pcm = await mono16k(buf), A = await analyse(pcm); if (me !== S.take) return; if (!A.speech.length) { say($('vsay'), 'No speech was found in this file. Try another recording.', true); return; } S.A = A;
   if (words) { S.words = words; applyWords(A, words); await direct(); say($('vsay'), 'Sample voice ready. Press play.'); return; }
@@ -53,14 +58,35 @@ async function takeVoice(buf, words) {
   try {
     const w = await ask('hear', { pcm, language: $('lang').value || null }, p => { if (me !== S.take) return; if (p.total) { say($('vsay'), `${p.label}: ${Math.round(p.loaded / 1e6)} of ${Math.round(p.total / 1e6)} MB. You can already press play.`); bar($('vbar'), p.loaded / p.total); } else { say($('vsay'), p.label); bar($('vbar'), 1); } });
     if (me !== S.take) return; bar($('vbar'), null); S.heard = w.filter(x => x.end > x.start - .01 && x.start < buf.duration); S.heard.forEach(x => { if (x.end - x.start < .06) x.end = x.start + .06; });
-    const t2 = $('script').value.trim(); S.words = t2 ? alignScript(t2, A, S.heard) : S.heard; if (!t2) $('script').value = S.heard.map(x => x.text).join(' '); applyWords(A, S.words); await direct(); say($('vsay'), `Heard ${S.words.length} words. If any are wrong, correct them in the script and match again.`);
+    const t2 = $('script').value.trim(); S.words = t2 ? alignScript(t2, A, S.heard) : S.heard; if (!t2) { S.typed = false; $('script').value = S.heard.map(x => x.text).join(' '); } applyWords(A, S.words); await direct(); say($('vsay'), `Heard ${S.words.length} words. If any are wrong, correct them in the script and match again.`);
   } catch (err) { if (me !== S.take) return; bar($('vbar'), null); console.warn(err); say($('vsay'), S.words ? 'The listening model could not load, so the pasted script is used.' : 'The listening model could not load. He still speaks. Paste the script below for captions and scene matching.', !S.words); if (!S.words) document.querySelector('.pink details').open = true; }
 }
 const tooLong = b => { if (b.duration > 305) throw new Error('This recording is longer than 5 minutes. Trim it and upload again.'); if (b.duration < .5) throw new Error('This recording is too short.'); return b; };
-$('voice').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; say($('vsay'), 'Opening ' + f.name); $('script').value = ''; try { let b; try { b = await decode(await f.arrayBuffer()); } catch { throw new Error('This file could not be read. Save it as MP3, WAV or M4A and try again.'); } S.file = true; await takeVoice(tooLong(b)); } catch (x) { say($('vsay'), x.message, true); } };
-$('lang').onchange = () => { if (S.file && S.voice) { $('script').value = ''; takeVoice(S.voice); } };
-$('sample').onclick = async () => { $('sample').disabled = true; try { const [a, w] = await Promise.all([fetch('tiger/sample.mp3').then(r => r.arrayBuffer()), fetch('tiger/sample.json').then(r => r.json())]); $('script').value = w.map(x => x.text).join(' '); if (!$('prompt').value.trim()) $('prompt').value = 'Start in his library, show the jungle when he talks about the hunt, the office when he talks about work, and end in the library. Cinematic, yellow captions.'; S.file = false; await takeVoice(await decode(a), w); play(); } catch { say($('vsay'), 'The sample did not load. Check your connection and try again.', true); } $('sample').disabled = false; };
+$('voice').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; say($('vsay'), 'Opening ' + f.name); if (!S.typed) $('script').value = ''; try { let b; try { b = await decode(await f.arrayBuffer()); } catch { throw new Error('This file could not be read. Save it as MP3, WAV or M4A and try again.'); } S.file = true; await takeVoice(tooLong(b)); } catch (x) { say($('vsay'), x.message, true); } };
+$('script').oninput = () => { S.typed = !!$('script').value.trim(); };
+$('lang').onchange = () => { if (S.file && S.voice) { if (!S.typed) $('script').value = ''; takeVoice(S.voice); } };
+$('sample').onclick = async () => { $('sample').disabled = true; try { const [a, w] = await Promise.all([fetch('tiger/sample.mp3').then(r => r.arrayBuffer()), fetch('tiger/sample.json').then(r => r.json())]); S.typed = false; $('script').value = w.map(x => x.text).join(' '); if (!$('prompt').value.trim()) $('prompt').value = 'Start in his library, show the jungle when he talks about the hunt, the office when he talks about work, and end in the library. Cinematic, yellow captions.'; S.file = false; await takeVoice(await decode(a), w); play(); } catch { say($('vsay'), 'The sample did not load. Check your connection and try again.', true); } $('sample').disabled = false; };
 $('usescript').onclick = async () => { if (!S.A) return say($('vsay'), 'Upload the voiceover first, then match the script.', true); const t = $('script').value.trim(); if (!t) return; S.words = alignScript(t, S.A, S.heard); applyWords(S.A, S.words); await direct(); say($('vsay'), `Script matched, ${S.words.length} words.`); };
+
+// ---------- record on this device
+const R = { rec: null, stream: null, blob: null, url: null };
+const booth = on => { $('booth').hidden = !on; $('rec').disabled = on; };
+function hush() { cancelAnimationFrame(R.raf); R.stream?.getTracks().forEach(t => t.stop()); R.ac?.close().catch(() => { }); R.stream = R.ac = null; }
+async function record() {
+  if (S.busy) return; stop(); if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return say($('vsay'), 'This browser cannot record. Use Chrome, Edge or Safari, or upload a file.', true);
+  try { R.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) { return say($('vsay'), e.name === 'NotFoundError' ? 'No microphone was found. Connect one, or upload a file.' : 'The microphone is blocked. Allow it for thudinest.com in your browser settings, then press Record again.', true); }
+  const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)), parts = []; R.rec = new MediaRecorder(R.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 160000 }); R.drop = false;
+  R.rec.ondataavailable = e => e.data.size && parts.push(e.data);
+  R.rec.onstop = () => { hush(); if (R.drop || !parts.length) { booth(false); return; } R.blob = new Blob(parts, { type: R.rec.mimeType || type || 'audio/webm' }); if (R.url) URL.revokeObjectURL(R.url); R.url = URL.createObjectURL(R.blob); $('rplay').src = R.url; $('rsave').href = R.url; $('rsave').download = 'my voice.' + (/mp4/.test(R.blob.type) ? 'm4a' : /ogg/.test(R.blob.type) ? 'ogg' : 'webm'); $('ron').hidden = true; $('rdone').hidden = false; say($('vsay'), 'Listen to your take, then use it or record again.'); };
+  const sc = S.typed ? $('script').value.trim() : ''; $('prompter').hidden = !sc; $('prompter').textContent = sc; $('ron').hidden = false; $('rdone').hidden = true; booth(true); say($('vsay'), 'Recording. Speak close to the microphone in a quiet room.');
+  R.ac = new (window.AudioContext || window.webkitAudioContext)(); const an = R.ac.createAnalyser(); an.fftSize = 1024; R.ac.createMediaStreamSource(R.stream).connect(an); const buf = new Uint8Array(1024), lv = [], c = $('meter'), g = c.getContext('2d'); const t0 = performance.now(); let was = 0; R.rec.start(1000);
+  const tick = n => { R.raf = requestAnimationFrame(tick); const t = (n - t0) / 1000; $('rtime').textContent = mmss(Math.max(0, t)); if (t >= 300) return R.rec.state === 'recording' && R.rec.stop(); if (n - was < 50) return; was = n; an.getByteTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x - 128) / 128); lv.push(m); if (lv.length > 100) lv.shift(); g.clearRect(0, 0, 600, 88); lv.forEach((v, i) => { const h = Math.max(4, Math.min(1, v * 1.5) * 84); g.fillStyle = v > .97 ? '#ff5147' : '#f6d766'; g.fillRect(i * 6, (88 - h) / 2, 4, h); }); }; R.raf = requestAnimationFrame(tick);
+}
+$('rec').onclick = record; $('ragain').onclick = () => { $('rplay').pause(); record(); };
+$('rstop').onclick = () => R.rec?.state === 'recording' && R.rec.stop();
+$('rcancel').onclick = () => { R.drop = true; if (R.rec?.state === 'recording') R.rec.stop(); else { hush(); booth(false); } say($('vsay'), 'Recording cancelled.'); };
+$('ruse').onclick = async () => { $('rplay').pause(); booth(false); say($('vsay'), 'Opening your recording'); try { const b = tooLong(await decode(await R.blob.arrayBuffer())); S.file = true; if (!S.typed) $('script').value = ''; await takeVoice(b, null, true); } catch (x) { booth(true); say($('vsay'), x.message || 'This take could not be read. Record it again.', true); } };
 
 // ---------- the director
 const vec = new Map();
@@ -71,6 +97,7 @@ async function direct() {
   if (seen.length > 1 && S.words) try { const need = [...new Set(P.scenes.map(s => s.text))].filter(t => t && !vec.has(t)); if (need.length) (await ask('text', { list: need })).forEach((v, i) => vec.set(need[i], v)); const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0); P = plan({ ...ctx, sim: (t, b) => { const v = vec.get(t); if (!v || !b.emb) return 0; const all = seen.map(q => dot(v, q.emb)), m = all.reduce((a, x) => a + x, 0) / all.length; return Math.min(.6, Math.max(0, (dot(v, b.emb) - m) * 12)); } }); } catch { /* names are enough */ }
   S.plan = P; if (P.format) $('format').value = P.format; if (P.captions != null) $('caps').value = P.captions ? '1' : ''; if (P.capColor) $('capcol').value = P.capColor; if (prompt.trim()) $('grade').value = P.grade;
   $('notes').replaceChildren(...P.notes.map(n => li(n)), ...P.missing.map(m => li(`No “${m}” picture yet. Add one in Backgrounds.`, 1)));
+  await Promise.all([...new Set(P.scenes.map(s => s.pose))].map(i => char.load(i)));
   rebuild(); $('save').disabled = false; say($('xsay'), 'Saves as MP4, ready for Shorts and Reels.');
 }
 const li = (t, w) => { const l = document.createElement('li'); l.textContent = t; if (w) l.className = 'warn'; return l; };
@@ -89,7 +116,7 @@ const opt = (o, v) => o.map(([k, n]) => { const e = document.createElement('opti
 function listScenes() {
   const P = S.plan.scenes; say($('ssay'), `${P.length} scene${P.length > 1 ? 's' : ''}. Tap a picture to jump to it.`);
   $('scenes').replaceChildren(...P.map((s, i) => { const l = document.createElement('li'); l.className = 'sc'; const b = document.createElement('button'), c = document.createElement('canvas'); b.setAttribute('aria-label', `Go to scene ${i + 1}`); b.append(c); s.cv = c; b.onclick = () => seek(s.start + .05); const p = document.createElement('p'), t = document.createElement('b'); t.textContent = mmss(s.start); p.append(t, s.text || 'Speaking'); const q = document.createElement('div'); q.className = 'pick';
-    const mk = (lab, o, key, num) => { const x = document.createElement('select'); x.setAttribute('aria-label', `${lab} for scene ${i + 1}`); x.append(...opt(o, s[key])); x.onchange = () => { s[key] = num ? +x.value : x.value; D.reacts = buildReacts(D); thumb(s); seek(Math.min(s.end - .1, s.start + .6)); }; return x; };
+    const mk = (lab, o, key, num) => { const x = document.createElement('select'); x.setAttribute('aria-label', `${lab} for scene ${i + 1}`); x.append(...opt(o, s[key])); x.onchange = async () => { s[key] = num ? +x.value : x.value; if (key === 'pose') await char.load(s.pose); D.reacts = buildReacts(D); thumb(s); seek(Math.min(s.end - .1, s.start + .6)); }; return x; };
     q.append(mk('Background', [...S.bds.values()].map(b => [b.id, b.name]), 'bd'), mk('Pose', POSES.map((x, k) => [k, x.name]), 'pose', 1), mk('Face', [['auto', 'Face: auto'], ...Object.entries(REACTS).map(([k, r]) => [k, r.name])], 'react'), mk('Camera', ['wide', 'medium', 'close'].map(k => [k, SHOTS[k]]), 'shot')); l.append(b, p, q); s.li = l; return l; }));
   P.forEach((s, i) => setTimeout(() => S.plan && S.plan.scenes === P && thumb(s), 30 + i * 25));
 }
@@ -128,10 +155,9 @@ $('save').onclick = async () => {
   try { const m = JSON.parse(localStorage.getItem('talkies') || 'null'); if (m) { $('endtext').value = m.e ?? ''; $('sign').value = m.s ?? ''; } } catch { }
   try {
     E = new Engine(); const lib = await image('tiger/library.jpg'), lc = document.createElement('canvas'); lc.width = lib.naturalWidth; lc.height = lib.naturalHeight; lc.getContext('2d').drawImage(lib, 0, 0);
-    addBd({ id: 'library', name: 'His library', soft: true, tags: 'library study books bookshelf home wood lamp'.split(' ') }, lc); const one = await image(TIGER.files[0]); char.poses[0].tex = E.texture(one, one.naturalWidth, one.naturalHeight); const ch = await image(TIGER.chair); char.chair = E.texture(ch, ch.naturalWidth, ch.naturalHeight); rebuild(); paintAt(1); $('load').hidden = true; requestAnimationFrame(loop);
-    await Promise.all(TIGER.files.slice(1).map(async (f, i) => { const m = await image(f); char.poses[i + 1].tex = E.texture(m, m.naturalWidth, m.naturalHeight); }));
+    addBd({ id: 'library', name: 'His library', soft: true, tags: 'library study books bookshelf home wood lamp'.split(' ') }, lc); await char.load(0); const ch = await image(TIGER.chair); char.chair = { ...E.texture(ch, ch.naturalWidth, ch.naturalHeight), crop: [0, 0, TIGER.aspect, 1] }; rebuild(); paintAt(1); $('load').hidden = true; requestAnimationFrame(loop);
     for (const b of BUILTIN) { await new Promise(r => setTimeout(r)); addBd({ ...b }, paint(b.id)); }
-    for (const r of await store('readonly', s => s.getAll())) try { addBd({ ...r, mine: true }, await fileCanvas(r.blob)); } catch { } drawBds(); if (S.A) direct(); window.__ready = 1;
+    for (const r of await store('readonly', s => s.getAll())) try { addBd({ ...r, mine: true }, await fileCanvas(r.blob)); } catch { } drawBds(); if (S.A) direct(); window.__ready = 1; for (let i = 1; i < char.poses.length; i++) await char.load(i).catch(() => { });
   } catch (e) { $('load').hidden = false; $('load').textContent = e.message; }
 })();
 window.__t = { S, E: () => E, D: () => D, frame, overlay, takeVoice, decode, direct };

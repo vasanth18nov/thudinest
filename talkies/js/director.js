@@ -1,8 +1,6 @@
 // Reads the prompt and the words, then plans the scenes.
-export const POSES = [
-  { name: 'Upright', p: { pitch: 0 } }, { name: 'Pointing', p: { pitch: .15 } }, { name: 'Thinking', p: { pitch: .05 } },
-  { name: 'Leaning', p: { pitch: -.1 } }, { name: 'At ease', p: { pitch: -.12 } }, { name: 'Fingers together', p: { pitch: .08 } },
-];
+export const POSES = [{ name: 'Upright', p: { pitch: 0 } }, { name: 'Pointing', p: { pitch: 0.12 } }, { name: 'Thinking', p: { pitch: 0 } }, { name: 'Leaning', p: { pitch: -0.08 } }, { name: 'At ease', p: { pitch: -0.1 } }, { name: 'Fingers together', p: { pitch: 0 } }, { name: 'Raised palm', p: { pitch: 0 } }, { name: 'Open hand', p: { pitch: 0 } }, { name: 'Fist', p: { pitch: 0 } }, { name: 'Explaining', p: { pitch: 0 } }, { name: 'Making a point', p: { pitch: 0 } }, { name: 'Open hand, other side', p: { pitch: 0 } }, { name: 'Finger to temple', p: { pitch: 0 } }, { name: 'Finger to cheek', p: { pitch: 0 } }, { name: 'Deep in thought', p: { pitch: 0 } }, { name: 'Chin up', p: { pitch: -0.1 } }, { name: 'Head tilt', p: { pitch: 0 } }, { name: 'Leaning, listening', p: { pitch: 0 } }, { name: 'Hands on lap', p: { pitch: 0 } }, { name: 'Diamond hands', p: { pitch: 0 } }, { name: 'Fierce', p: { pitch: 0.1 } }];
+export const POSE_KEYS = ['upright', 'point', 'think', 'lean', 'ease', 'steeple', 'palm', 'offer', 'fist', 'explain', 'pinch', 'openright', 'temple', 'cheek', 'thought2', 'chinup', 'tilt', 'brow', 'lap', 'diamond', 'fierce'];
 // Facial reactions: how far each part of the face travels
 export const REACTS = {
   calm: { name: 'Calm', f: {} },
@@ -81,7 +79,7 @@ export function readPrompt(prompt, bds, chars) {
     else { const hit = chars.map((c, i) => [toks(c.name).some(t => toks(txt).includes(t)), i]).filter(x => x[0]); if (hit.length === 1) { P.cast = hit[0][1]; P.notes.push(`${chars[hit[0][1]].name} speaks`); } else if (hit.length > 1) { P.cast = 'both'; P.notes.push('Both characters talk'); } }
   }
   const react = s => /\bsmil|happy face|grin/.test(s) ? 'smile' : /surpris|shocked|wide eyes/.test(s) ? 'surprise' : /\b(angry|serious|stern|frown|intense look)/.test(s) ? 'serious' : /curious|eyebrow/.test(s) ? 'curious' : /doubt|sceptic|skeptic|smirk/.test(s) ? 'doubt' : /\bsad\b|gentle look/.test(s) ? 'sad' : undefined;
-  const pose = s => /point(s|ing)?\b/.test(s) ? 1 : /think(s|ing)?\b|hand (on|to) (his )?chin/.test(s) && !/think(s|ing)? about/.test(s) ? 2 : /lean(s|ing)?\b|tilt/.test(s) ? 3 : /relax(ed|es)?|at ease|sit(s|ting)? back/.test(s) ? 4 : /fingers|hands together|steepl/.test(s) ? 5 : /upright|straight/.test(s) ? 0 : undefined;
+  const pose = s => { const L = [[/raised? (his )?(palm|hand)|palm (up|raised|out)|hand up|stop sign/, 6], [/other side/, 11], [/open (hand|palm)|offer(s|ing)? (his )?hand/, 7], [/\bfist/, 8], [/explaining pose|explaining with/, 9], [/mak(e|es|ing) (a|his) point/, 10], [/temple pose|(touch|tap|finger)[a-z]*[^.,]{0,14}(temple|head|forehead)/, 12], [/(finger|point)[a-z]*[^.,]{0,14}(cheek|eye)/, 13], [/deep in thought/, 14], [/chin up|proud/, 15], [/tilt/, 16], [/listening/, 17], [/hands? (on|in) (his )?lap/, 18], [/diamond/, 19], [/fierce|growl|snarl/, 20], [/fingers|hands together|steepl/, 5], [/\bpointing\b|\bpoints? at\b/, 1], [/think(s|ing)?\b(?! about)|hand (on|to) (his )?chin/, 2], [/lean(s|ing)?\b/, 3], [/relax(ed|es)?|at ease|sit(s|ting)? back/, 4], [/upright|straight/, 0]]; return L.find(x => x[0].test(s))?.[1]; };
   const shot = s => /close[- ]?ups?|zoom(ed)? in/.test(s) ? 'close' : /\bwide\b/.test(s) ? 'wide' : /\bmedium\b/.test(s) ? 'medium' : undefined;
   const parts = txt.split(/[.;\n]+|,?\s+(?:and\s+)?then\s+|,\s*(?=(?:when|while|finally|after|next|end|ends|ending|finish|start|begin|open|switch|at the)\b)|\s+and\s+(?=(?:end|ends|finish|finally|when|switch|close with)\b)/).map(s => s.trim()).filter(Boolean);
   const has = q => bds.some(b => direct(q, b) >= 1), whenRe = /\b(when(ever)?|while|part)\b.*\b(talk|speak|say|mention|tell|explain|about|reach)/;
@@ -154,15 +152,19 @@ export function plan(ctx) {
   for (let i = 0; i < n; i++) { dp.push([]); bk.push([]); for (let j = 0; j < B; j++) { const v = lock[i] ? (pool[j].id === lock[i] ? 50 : 0) : sco[i][j]; let best = -1e9, bi = 0; if (i) for (let k = 0; k < B; k++) { const q = dp[i - 1][k] - (k === j ? 0 : cost); if (q > best) { best = q; bi = k; } } else best = 0; dp[i].push(best + v); bk[i].push(bi); } }
   let j = dp[n - 1].indexOf(Math.max(...dp[n - 1])); for (let i = n - 1; i >= 0; i--) { scenes[i].bd = pool[j].id; j = bk[i][j]; }
   // 3. pose, shot and speaker from how the line is said
-  let last = -1, lastShot = '', sp = both ? 0 : typeof P.cast === 'number' ? P.cast : (ctx.speaker || 0);
+  const used = []; let last = -1, lastShot = '', sp = both ? 0 : typeof P.cast === 'number' ? P.cast : (ctx.speaker || 0);
   scenes.forEach((s, i) => {
     const t = s.text, end = i === n - 1; let pz = s.pose ?? P.pose;
-    if (pz == null) { const you = /\b(you|your|look|listen|remember|this is)\b/i.test(t); const want = i === 0 ? [0, 4] : end ? [5, 0] : /\?/.test(t) ? [2, 3] : /!/.test(t) || (you && R() < .55) ? [1, 0] : /^(but|however|except|well|honestly)\b/i.test(t) ? [3, 2] : [[4, 0], [5, 4], [3, 0], [0, 1], [1, 4], [2, 5]][Math.floor(R() * 6)]; pz = want.find(x => x !== last && !(x === 2 && s.end - s.start > 7)) ?? 0; }
+    if (pz == null) { const want = []; const add = (re, l) => { if (re.test(t)) want.push(...l); };
+      if (i === 0) want.push(0, 5, 18); if (end) want.push(5, 7, 4);
+      add(/\?/, [2, 14, 16, 13]); add(/\b(stop|wait|never|wrong|don't|do not|no)\b/i, [6, 8, 20]); add(/\b(remember|brain|mind|idea|secret|know|learn|memory|smart)\b/i, [12, 14, 19]); add(/\b(must|strong|power|fight|win|wins|discipline|hard|quit|hunt)\b/i, [8, 20, 1]); add(/\b(give|share|help|thank|welcome|friend|offer)\b/i, [7, 11]); add(/^(but|however|well|sure|honestly|maybe)\b/i, [16, 17, 3]); add(/\b(because|reason|means|first|second|percent|exactly|\d+)\b/i, [10, 9, 5]); add(/\b(you|your|look|listen)\b/i, [1, 7, 9]); add(/!/, [1, 20, 8]);
+      const calm = [0, 4, 5, 3, 18, 15, 11, 19, 9, 7, 17]; const k = Math.floor(R() * calm.length); want.push(...calm.slice(k), ...calm.slice(0, k)); const long = s.end - s.start > 7; pz = want.find(x => !used.slice(-5).includes(x) && !(long && [2, 14, 13].includes(x))) ?? 0; }
+    used.push(pz);
     s.react = s.react || P.react || 'auto';
     s.pose = pz; last = pz;
     if (both) { if (s.who) { const k = chars.findIndex(c => toks(c.name).some(t => toks(s.who).includes(t))); if (k >= 0) sp = k; else { ctx._who = ctx._who || {}; if (!(s.who in ctx._who)) ctx._who[s.who] = Object.keys(ctx._who).length % 2; sp = ctx._who[s.who]; } } else if (i) sp = 1 - sp; }
     s.speaker = sp;
-    s.shot = s.shot || P.shot || (i === 0 ? 'medium' : end ? 'medium' : lastShot === 'medium' ? 'close' : lastShot === 'close' ? (R() < .6 ? 'medium' : 'wide') : R() < .5 ? 'medium' : 'close'); if (both && s.shot === 'wide') s.shot = 'both';
+    const asked = s.shot || P.shot; s.shot = asked || (i === 0 ? 'medium' : end ? 'medium' : lastShot === 'medium' ? 'close' : lastShot === 'close' ? (R() < .6 ? 'medium' : 'wide') : R() < .5 ? 'medium' : 'close'); if (!asked && [6, 7, 11].includes(s.pose)) s.shot = 'wide'; if (both && s.shot === 'wide') s.shot = 'both';
     lastShot = s.shot; s.seed = Math.floor(R() * 1e6); s.push = i % 2 ? -1 : 1; if (end) s.push = -1; delete s.who;
   });
   return { ...P, scenes, both };

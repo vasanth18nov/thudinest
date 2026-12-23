@@ -621,7 +621,8 @@ README.md       ← this file
 A studio that makes a talking tiger video from a voiceover, entirely in the browser.
 
 - `js/engine.js`: one WebGL 2 shader warps a still picture (jaw, eyelids, gaze, brows, smile, ears, breathing) and draws the teeth and tongue.
-- `js/tiger.js` and `tiger/`: six sitting poses with hand placed face points (pixels, 1362 x 1636). All poses are lined up with one shared `chair.webp`, drawn behind him without any movement.
+- `js/tiger.js` and `tiger/`: 21 sitting poses lined up with one shared `chair.webp`. Each pose is a still `_body`, a `_head` that moves on its own and, where a hand touches the face, that hand as `_front`. Only the head ever moves. Pictures load once; the graphics chip holds seven poses at a time.
+- Recording: `MediaRecorder` in `js/app.js`, with the pasted script shown as a teleprompter; silence at both ends is trimmed.
 - `js/voice.js`: mouth movement from the sound, sharpened by the words. `js/director.js`: reads the prompt and plans scenes, poses, reactions and camera.
 - `js/brain.worker.js`: Whisper (words) and CLIP (what a picture shows) through transformers.js from jsDelivr, downloaded once and run on the device.
 - `js/export.js`: MP4 through WebCodecs and `vendor/mp4-muxer.mjs` (MIT). Fonts: Anek Latin and Tamil (SIL Open Font License).

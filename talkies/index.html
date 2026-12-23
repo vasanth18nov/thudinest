@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://thudinest.com/talkies/">
 <meta property="og:title" content="Thudinest Talkies"><meta property="og:description" content="Upload a voiceover. The tiger speaks it, reacts and sets the scenes."><meta property="og:image" content="https://thudinest.com/talkies/og.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://thudinest.com/talkies/"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -31,10 +31,16 @@
   <div class="tickets">
     <section class="tk pink"><b class="no" aria-hidden="true">1</b><div class="in">
       <h2>Voiceover</h2>
-      <div class="row"><label class="btn main"><input type="file" id="voice" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.aac">Upload your voiceover</label><button class="btn" id="sample">Try the sample voice</button><label class="sel">Spoken in <select id="lang"><option value="english">English</option><option value="tamil">Tamil</option><option value="malay">Malay</option><option value="hindi">Hindi</option></select></label></div>
-      <p class="say" id="vsay" role="status">MP3, WAV or M4A, up to 5 minutes. It stays on this device.</p>
+      <div class="row"><button class="btn main" id="rec">Record your voice</button><label class="btn main"><input type="file" id="voice" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.aac">Upload a file</label><button class="btn" id="sample">Try the sample</button><label class="sel">Spoken in <select id="lang"><option value="english">English</option><option value="tamil">Tamil</option><option value="malay">Malay</option><option value="hindi">Hindi</option></select></label></div>
+      <div class="booth" id="booth" hidden>
+        <div class="live"><canvas id="meter" width="600" height="88" aria-hidden="true"></canvas><output id="rtime" class="big">0:00</output></div>
+        <p id="prompter" hidden></p>
+        <div class="row" id="ron"><button class="btn stop" id="rstop">Stop recording</button><button class="btn" id="rcancel">Cancel</button></div>
+        <div class="row" id="rdone" hidden><audio id="rplay" controls></audio><button class="btn main" id="ruse">Use this take</button><button class="btn" id="ragain">Record again</button><a class="btn" id="rsave" download>Keep a copy</a></div>
+      </div>
+      <p class="say" id="vsay" role="status">Record here, or upload MP3, WAV or M4A, up to 5 minutes. It stays on this device.</p>
       <div class="bar" id="vbar" hidden><i></i></div>
-      <details><summary>Paste the script for exact captions</summary><textarea id="script" rows="5" placeholder="Paste the words spoken in the recording. Best for Tamil, names and unusual words."></textarea><div class="row"><button class="btn" id="usescript">Match script to voice</button></div></details>
+      <details><summary>Paste the script for exact captions</summary><textarea id="script" rows="5" placeholder="Paste the words spoken in the recording. Best for Tamil, names and unusual words. If you add it before recording, it shows while you read."></textarea><div class="row"><button class="btn" id="usescript">Match script to voice</button></div></details>
     </div></section>
 
     <section class="tk yellow"><b class="no" aria-hidden="true">2</b><div class="in">
@@ -42,7 +48,7 @@
       <textarea id="prompt" rows="4" placeholder="Start in his library. Show the jungle when he talks about hunting, and end on a mountain. Calm and cinematic, yellow captions."></textarea>
       <div class="row"><button class="btn main" id="direct">Make the scenes</button></div>
       <ul class="notes" id="notes" aria-live="polite"></ul>
-      <details><summary>What you can ask for</summary><p>Places, in order: <em>start in the office, then the city, end on a beach</em>.<br>Places by topic: <em>show the jungle when he talks about survival</em>.<br>Exact times: <em>0:05 to 0:12 theatre stage</em>.<br>Mood: calm, fast, funny, dramatic, cinematic, warm.<br>Face: smiling, serious, surprised, curious, doubtful.<br>Pose: upright, pointing, thinking, leaning, relaxed, fingers together.<br>Camera: close up, medium, wide. Frame: vertical, square, 16:9.</p></details>
+      <details><summary>What you can ask for</summary><p>Places, in order: <em>start in the office, then the city, end on a beach</em>.<br>Places by topic: <em>show the jungle when he talks about survival</em>.<br>Exact times: <em>0:05 to 0:12 theatre stage</em>.<br>Mood: calm, fast, funny, dramatic, cinematic, warm.<br>Face: smiling, serious, surprised, curious, doubtful.<br>Pose: upright, pointing, thinking, leaning, relaxed, fingers together, raised palm, open hand, fist, making a point, finger to temple, chin up, head tilt, hands on lap, fierce.<br>Camera: close up, medium, wide. Frame: vertical, square, 16:9.</p></details>
     </div></section>
 
     <section class="tk blue"><b class="no" aria-hidden="true">3</b><div class="in">
@@ -77,6 +83,6 @@
     </div></section>
   </div>
 </main>
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

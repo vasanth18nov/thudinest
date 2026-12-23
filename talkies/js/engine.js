@@ -23,11 +23,12 @@ const CH = `#version 300 es
 precision highp float; in vec2 f; out vec4 o;
 uniform sampler2D tex; uniform vec2 res; uniform vec4 place; uniform float asp;
 uniform vec2 eL,eR,nose,mL,mM,mR,chin,neck,earL,earR; uniform float eyeR;
-uniform vec4 head; uniform float breath,jaw,wide,blinkL,blinkR,browL,browR,furrow,squint,smile,sneer,startle,feather,still,scene,gain,flipx,shade; uniform vec2 gaze,ears;
+uniform vec4 head; uniform float breath,jaw,wide,blinkL,blinkR,browL,browR,furrow,squint,smile,sneer,startle,feather,still,scene,gain,flipx,shade; uniform vec2 gaze,ears; uniform vec4 crop;
 uniform int teeth; uniform vec3 tint, rim; uniform float shadow;
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
-vec4 samp(vec2 q,float b){ vec2 uv=q/vec2(asp,1.); if(scene<.5&&(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)) return vec4(0.); return textureLod(tex,clamp(uv,0.,1.),max(0.,log2(float(textureSize(tex,0).y)/place.x)+b)); }
-float shade8(vec2 so){ float a=0.; for(int i=0;i<12;i++){ float k=sqrt((float(i)+.5)/12.)*.045, t=float(i)*2.39996; a+=textureLod(tex,clamp((so+k*vec2(cos(t),sin(t)))/vec2(asp,1.),0.,1.),4.).a; } return a/12.*((so.x>-.05&&so.x<asp+.05)?1.:0.); }
+vec4 samp(vec2 q,float b){ vec2 uv=(q-crop.xy)/crop.zw; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.); return textureLod(tex,uv,max(0.,log2(float(textureSize(tex,0).y)/(place.x*crop.w))+b)); }
+float alo(vec2 q,float l){ vec2 uv=(q-crop.xy)/crop.zw; vec2 e=step(vec2(0.),uv)*step(uv,vec2(1.)); return textureLod(tex,clamp(uv,0.,1.),l).a*e.x*e.y; }
+float shade8(vec2 so){ float a=0.; for(int i=0;i<12;i++){ float k=sqrt((float(i)+.5)/12.)*.045, t=float(i)*2.39996; a+=alo(so+k*vec2(cos(t),sin(t)),4.); } return a/12.; }
 float bump(vec2 q,vec2 c,float r){ vec2 d=(q-c)/r; return exp(-dot(d,d)); }
 float eye(inout vec2 q,vec2 c,vec2 ex,vec2 ey,float bl){
   vec2 r=q-c; float x=dot(r,ex)/eyeR, y=dot(r,ey)/eyeR;
@@ -51,20 +52,15 @@ void main(){
   if(still>.5){ // the chair: a fixed picture, no movement of any kind
     vec2 uv=p/vec2(asp,1.); vec4 k=samp(p,-.6);
     if(shadow>0.){ vec2 so=p-vec2(-.012,.02); o=vec4(0.,0.,0.,shade8(so)*shadow); return; }
-    vec3 q3=k.rgb*tint+rim*k.a*pow(clamp(1.-textureLod(tex,clamp(uv+vec2(-.018,-.022),0.,1.),4.5).a,0.,1.),1.6);
+    vec3 q3=k.rgb*tint+rim*k.a*pow(clamp(1.-alo(p+vec2(-.015,-.022),4.5),0.,1.),1.6);
     if(feather>0.){ float e=smoothstep(0.,feather,uv.x)*smoothstep(1.,1.-feather,uv.x); q3*=e; k.a*=e; }
     o=vec4(q3,k.a); return; }
   vec2 pb=vec2(asp*.5,1.05); p=rot(p-pb,-place.w)+pb;
   vec2 ex=normalize(eR-eL), ey=vec2(-ex.y,ex.x), em=(eL+eR)*.5;
   float fh=length(mM-em); vec2 fc=mix(em,mM,.4); float fr=fh*1.55;
   float cn=max(length(neck-chin),fh*.35);
-  // breathing lifts the shoulders and carries the head
-  float rest=1.-smoothstep(0.,.27,p.y-neck.y), body=smoothstep(-cn,cn*2.,dot(p-neck,ey))*rest; // elbows, hands and lap stay put
-  p.y+=breath*fh*.022*rest;
-  p.x=mix(p.x,(p.x-neck.x)*(1.-breath*.006)+neck.x,body);
   // head turn and tilt around the neck
-  float w=1.-smoothstep(-cn*1.3,cn*1.7,dot(p-neck,ey));
-  if(scene>.5) w*=1.-smoothstep(1.15,2.3,length(p-fc)/fr);
+  float w=1.; // the head is its own layer, so it moves as one piece and the body never follows
   vec2 q=neck+rot(p-neck,-head.x*w); q.y+=head.w*fh*w;
   vec2 d=q-fc; float dome=sqrt(max(0.,1.-dot(d,d)/(fr*fr)));
   vec2 nd=(q-mix(nose,mM,.35))/(fh*.62); float muz=exp(-dot(nd,nd));
@@ -124,7 +120,7 @@ void main(){
   { float aw=(WL+WR)*.5, dl=max(yT-v,v-yB)/aw, k=smoothstep(0.,.12,jaw)*smoothstep(1.06,.9,abs(un)); // soft dark lip edge
     if(dl>=0.) c.rgb*=1.-k*(v>=yB?.62:.45)*exp(-dl*dl*(v>=yB?420.:900.)); }
   vec3 col=c.rgb*tint; vec2 uv=q/vec2(asp,1.);
-  if(scene<.5){ float e=textureLod(tex,clamp(uv+vec2(-.018,-.022),0.,1.),4.5).a; col+=rim*c.a*pow(clamp(1.-e,0.,1.),1.6); }
+  if(scene<.5){ float e=alo(q+vec2(-.015,-.022),4.5); col+=rim*c.a*pow(clamp(1.-e,0.,1.),1.6); }
   if(feather>0.){ float e=smoothstep(0.,feather,uv.x)*smoothstep(1.,1.-feather,uv.x); col*=e; c.a*=e; }
   o=vec4(col,c.a);
 }`;
@@ -204,13 +200,13 @@ export class Engine {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (F.sign) { const g = F.sign, h = g.w * g.tex.h / g.tex.w; this.use(this.p.pl, g.tex.t, res, 1); this.set(this.p.pl, { box: [(F.w - g.w) / 2 + (g.dx || 0), g.y - h / 2, g.w, h], soft: .035 }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     for (const c of F.chars || []) {
-      const r = c.rig; this.use(this.p.ch, c.tex.t, res, 1);
-      const v = { asp: c.tex.w / c.tex.h, place: c.place, eL: r.eyeL, eR: r.eyeR, nose: r.nose, mL: r.mouthL, mM: r.mouthM, mR: r.mouthR, chin: r.chin, neck: r.neck, eyeR: r.eyeSize,
-        gain: r.open ?? .7, teeth: r.teeth ?? 1, scene: c.scene ? 1 : 0, flipx: c.flip ? 1 : 0, shade: c.shade ?? 1, tint: c.tint || [1, 1, 1], rim: c.rim || [0, 0, 0],
-        head: c.head || [0, 0, 0, 0], breath: c.breath || 0, jaw: c.jaw || 0, wide: c.wide || 0, blinkL: c.blink || 0, blinkR: c.blink || 0, browL: c.browL || 0, browR: c.browR || 0, furrow: c.furrow || 0, squint: c.squint || 0, smile: c.smile || 0, sneer: c.sneer || 0, startle: c.startle || 0, feather: c.feather || 0, still: 0, ears: c.ears || [0, 0], earL: r.earL || [-9, -9], earR: r.earR || [-9, -9], gaze: c.gaze || [0, 0] };
-      if (!c.scene) { this.set(this.p.ch, { ...v, shadow: .42 }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      if (c.chair) { gl.bindTexture(gl.TEXTURE_2D, c.chair.t); this.set(this.p.ch, { ...v, still: 1, shadow: .42 }); gl.drawArrays(gl.TRIANGLES, 0, 3); this.set(this.p.ch, { ...v, still: 1, shadow: 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindTexture(gl.TEXTURE_2D, c.tex.t); }
-      this.set(this.p.ch, { ...v, shadow: 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const r = c.rig, L = c.layers; this.use(this.p.ch, L.head.t, res, 1);
+      const v = { asp: c.asp, place: c.place, eL: r.eyeL, eR: r.eyeR, nose: r.nose, mL: r.mouthL, mM: r.mouthM, mR: r.mouthR, chin: r.chin, neck: r.neck, eyeR: r.eyeSize,
+        gain: r.open ?? .7, teeth: r.teeth ?? 1, scene: 0, flipx: 0, shade: c.shade ?? 1, tint: c.tint || [1, 1, 1], rim: c.rim || [0, 0, 0], feather: c.feather || 0,
+        head: c.head || [0, 0, 0, 0], breath: 0, jaw: c.jaw || 0, wide: c.wide || 0, blinkL: c.blink || 0, blinkR: c.blink || 0, browL: c.browL || 0, browR: c.browR || 0, furrow: c.furrow || 0, squint: c.squint || 0, smile: c.smile || 0, sneer: c.sneer || 0, startle: c.startle || 0, ears: c.ears || [0, 0], earL: r.earL || [-9, -9], earR: r.earR || [-9, -9], gaze: c.gaze || [0, 0] };
+      const put = (x, still, shadow) => { if (!x) return; gl.bindTexture(gl.TEXTURE_2D, x.t); this.set(this.p.ch, { ...v, crop: x.crop, still, shadow, rim: still === 1 && x === L.front ? [0, 0, 0] : v.rim }); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      put(c.chair, 1, .42); put(L.head, 0, .42); // soft shadows on the backdrop
+      put(c.chair, 1, 0); put(L.body, 1, 0); put(L.head, 0, 0); put(L.front, 1, 0);
     }
     gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.use(this.p.post, this.fbt, res, 0); const g = F.grade || {};
