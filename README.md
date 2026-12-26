@@ -611,6 +611,7 @@ bm/             ← Rally Point 3D badminton (page, js/sim.js + js/game.js, vend
 volleyball/     ← Sunset Spike 3D beach volleyball (page, js/sim.js + js/game.js, og.jpg)
 sniper/         ← One Breath 3D sniper (page, js/, vendor/three.js, assets/, sfx/, cover.jpg)
 fractions/      ← Fraction Workshop: interactive fraction lessons, calculator and practice
+toons/          ← Toon Kadai: type a story and a cartoon cast acts it out (page, js/, voices/, fonts/, og.jpg)
 josiyam/        ← Thudinest Josiyam: South Indian Jathagam in English/Tamil (engine, knowledge base, data/cities.json)
 images/         ← add your property photos here
 README.md       ← this file
@@ -630,3 +631,19 @@ A studio that makes a talking tiger video from a voiceover, entirely in the brow
 - Uploaded pictures are kept in the visitor's own browser (IndexedDB). Nothing is sent to a server.
 - After editing a script or the stylesheet, raise its `?v=` number.
 - Memory: phones (`SMALL` in `js/app.js`) never load a listening model by themselves, keep fewer pictures on the graphics chip and use Whisper tiny on request. The current voiceover, script and prompt are kept in IndexedDB and restored after a refresh or crash; if a visit dies while a model is loading, automatic listening is switched off on that device.
+
+## Toon Kadai (`/toons/`)
+
+A cartoon studio in the browser: type a few lines, choose who says them, and the cast acts them out with voices, music, sound effects and an ending card. Plain ES modules, no build step, no server.
+
+- A story is plain data: `{ title, scenes: [{ place, lines: [{ who, text, mood, act }] }], cast, music, look, words, format }`. `js/stories.js` holds the nine ready stories; `js/script.js` reads a pasted script and writes the request for Claude.
+- `js/film.js`: `direct(story, clips)` turns a story and its voices into a timeline (entrances, poses, reactions, shots, pop up pictures, sounds, captions), and `draw(g, W, H, film, t)` paints any moment of it. Drawing depends only on the time, so the page, the saved video and the tests all show the same frame.
+- `js/actor.js` draws every character from numbers (joints, faces, hair, clothes; person, brain, robot, tiger, elephant, crow, cat, dog, monkey, ghost). `js/cast.js` has the 18 regulars, `js/acting.js` the moods, poses, walking and blinking, `js/sets.js` and `js/sets2.js` the 17 places, `js/props.js` the pictures that pop up when their word is spoken.
+- Voices, in order of choice: the visitor's own take for a line (with a voice changer), one uploaded voiceover matched to all the lines (`splitLines` in `js/studio.js`), ready recordings for the ready stories (`voices/<story>.mp3`, times in `voices/stories.json`), natural voices made on the device (`js/natural.js`, Kokoro 82M through kokoro-js from jsDelivr, a 92 MB download that starts only when asked for), and the cartoon voice (`js/voicebox.js`).
+- The cartoon voice joins 264 recorded syllables for each of two speakers (`voices/bankF.mp3`, `bankM.mp3`, positions and pitch marks in `banks.json`) with its own spelling rules for English, Malay and Tamil or Hindi typed in English letters, and Indian scripts.
+- All recordings in `voices/` were made with Kokoro (Apache 2.0). Music and sound effects are made in code (`js/sound.js`). Changing the words of a ready story means its recording no longer matches, so record that line again or let another voice speak it.
+- `js/export.js`: Full HD MP4 through WebCodecs, using the muxer and the AAC encoder in `/talkies/vendor/`.
+- Links: `#p=<story>` opens a ready story and `#s=<data>` carries a whole story inside the address (compressed, checked by `grow` in `js/studio.js`). Recordings and pictures cannot travel in a link.
+- The current story and up to 14 films are kept in localStorage (`toons-now`, `toons-shelf`); takes, pictures and a voiceover in IndexedDB (`toons`). Nothing is sent to a server.
+- After any change, raise `?v=` everywhere together, because the modules must all load the same copy of each other: `sed -i 's/?v=1/?v=2/g' toons/js/*.js toons/index.html`.
+- `?debug` exposes `window.__t`; `window.__ready` turns true when the page is open. Fonts: Coiny and Baloo Thambi 2 (SIL Open Font License).

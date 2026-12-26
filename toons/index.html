@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Toon Kadai: type a story, they act it out</title>
+<meta name="description" content="Type a few lines and a cartoon cast walks in and acts them out, with voices, music and a proper ending. Save the video or send it as a link. Free, on your phone.">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://thudinest.com/toons/">
+<meta property="og:title" content="Toon Kadai"><meta property="og:description" content="Type a story. The cast acts it out. Free cartoon maker from Thudinest."><meta property="og:image" content="https://thudinest.com/toons/og.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://thudinest.com/toons/"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/coiny-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/baloo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="sign">
+  <a class="home" href="/" aria-label="Back to thudinest.com">thudinest.com</a>
+  <h1>Toon Kadai <span lang="ta">டூன் கடை</span></h1>
+</header>
+<div class="awning" aria-hidden="true"></div>
+
+<main>
+  <section class="shop" aria-label="Your film">
+    <canvas id="shop" aria-hidden="true"></canvas>
+    <p class="hello" id="hello">Type a story. They act it out.</p>
+    <div class="tv" id="tv" data-f="9:16">
+      <canvas id="view" role="img" aria-label="The cartoon"></canvas>
+      <button class="big" id="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span id="bigsay">Play with sound</span></button>
+      <p class="load" id="load" role="status">Opening the shop</p>
+    </div>
+    <div class="counter">
+      <button id="play" class="round" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playicon" d="M7 4v16l13-8z"/></svg></button>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Position in the film" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div id="bits"></div><i id="head"></i></div>
+      <output id="clock">0:00</output>
+    </div>
+    <div class="acts">
+      <a class="btn" href="#story" id="goedit">Change the story</a>
+      <button class="btn pale" id="send">Send as a link</button>
+      <a class="btn pale" href="#save">Save the video</a>
+    </div>
+    <p class="say" id="say" role="status"></p>
+  </section>
+
+  <div class="work">
+    <section class="ready" id="ready" aria-labelledby="hready">
+      <div class="top"><h2 id="hready">Pick a matchbox</h2><button class="link" id="new">Start an empty one</button></div>
+      <div class="boxes" id="boxes" tabindex="0" aria-label="Ready stories, scroll sideways"></div>
+    </section>
+
+    <section class="story" id="story" aria-labelledby="hstory">
+      <div class="top"><h2 id="hstory">Write the story</h2><div class="tools"><button class="link" id="undo" disabled>Undo</button><button class="link" id="paste">Paste a script</button></div></div>
+      <div class="book">
+        <label class="title" for="title">Film name<input id="title" maxlength="60" autocomplete="off"></label>
+        <div id="lines"></div>
+      </div>
+    </section>
+
+    <section class="finish" id="finish" aria-labelledby="hfin">
+      <h2 id="hfin">Sound and style</h2>
+      <div class="opts" id="opts"></div>
+    </section>
+
+    <section class="save" id="save" aria-labelledby="hsave">
+      <h2 id="hsave">Take it home</h2>
+      <div class="out">
+        <div class="mp4">
+          <button class="go" id="mp4">Save the video</button>
+          <div class="bar" id="bar" hidden><i></i></div>
+          <p class="say" id="xsay" role="status">Full HD MP4 with sound, ready for Shorts, Reels and WhatsApp.</p>
+          <div class="done" id="done" hidden><video id="result" controls playsinline preload="metadata"></video><div class="row"><button class="btn" id="share" hidden>Share or save to Photos</button><a class="btn pale" id="dl" download="toon.mp4">Download</a></div></div>
+        </div>
+        <div class="post">
+          <h3>Words for your post</h3>
+          <pre id="post" tabindex="0"></pre>
+          <button class="btn pale" id="copypost">Copy the words</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Everything is made on your own device. Your recordings and pictures are not sent anywhere.</p>
+  <p>Natural voices by <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a>. Fonts: Coiny and Baloo Thambi 2. From <a href="/">Thudi Nest No. 2</a>, a container home in Thudiyalur, Coimbatore.</p>
+</footer>
+
+<dialog id="sheet" aria-labelledby="sheett"><div class="in"><header><h2 id="sheett"></h2><button class="x" id="sheetx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div id="sheetb"></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript><p class="nojs">Toon Kadai needs JavaScript to draw the cartoons.</p></noscript>
+<script>addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!window.__ready&&/\/toons\/js\//.test(e.filename||(e.target&&e.target.src)||''))l.textContent='The shop could not open. Check your connection, update your browser, then open this page again.'},true)</script>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
