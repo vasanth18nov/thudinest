@@ -1,6 +1,6 @@
 // More places.
-import { SETS, D, L, R, E, T, grad, glow, clip, shadeR, cast, wall, floorOf, tiles, cloud, palm, bush, frame, plant, fanBlades, steam, bulb, hills, city, poster, I, X0, Y0, SW, ctx } from './sets.js?v=1';
-import { rnd } from './acting.js?v=1';
+import { SETS, D, L, R, E, T, grad, glow, clip, shadeR, cast, wall, floorOf, tiles, cloud, palm, bush, frame, plant, fanBlades, steam, bulb, hills, city, poster, I, X0, Y0, SW, ctx } from './sets.js?v=2';
+import { rnd } from './acting.js?v=2';
 const { sin, cos, PI, abs, max, min, floor } = Math;
 const poly = (p, f, w = 5) => D('M' + p.map(q => q.join(' ')).join(' L') + 'Z', f, w);
 

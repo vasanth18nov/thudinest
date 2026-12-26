@@ -1,5 +1,5 @@
 // Acting: poses, moods, walking and talking. Everything is a pure function of time, so any moment can be drawn on its own.
-import { dims, joints, REST } from './actor.js?v=1';
+import { dims, joints, REST } from './actor.js?v=2';
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, { sin, cos, PI, abs, max, min, floor } = Math;
 export const rnd = n => { const x = sin(n * 127.1 + 311.7) * 43758.5453; return x - floor(x); };
 const smooth = u => { u = clamp(u); return u * u * (3 - 2 * u); };

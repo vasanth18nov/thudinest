@@ -1,6 +1,6 @@
 // The places. Each one is painted in code: a back layer, a middle layer, sometimes a front layer, and small moving bits (live).
 // World units: actors stand on y = 0, up is negative, x = 0 is the middle. Painted area: x -1300..1300, y -1700..520.
-import { rnd } from './acting.js?v=1';
+import { rnd } from './acting.js?v=2';
 export const X0 = -1300, Y0 = -1700, SW = 2600, SH = 2220; const I = '#241639', { sin, cos, PI, abs, max, min, floor } = Math; let g;
 const D = (d, f, w = 5, c = I) => { const p = new Path2D(d); if (f) { g.fillStyle = f; g.fill(p); } if (w) { g.lineWidth = w; g.strokeStyle = c; g.lineJoin = g.lineCap = 'round'; g.stroke(p); } };
 const L = (d, w = 5, c = I) => D(d, null, w, c);

@@ -1,11 +1,11 @@
 // The director. It reads the story, times every line to its voice, blocks the actors, picks the shots, adds the gags,
 // and draws any moment of the film on a canvas.
-import { drawActor, joints, dims, heart, star, INK, shade } from './actor.js?v=1';
-import { actAt, where, stride, MOODS, smooth, back, lerp, clamp, rnd } from './acting.js?v=1';
-import { SETS } from './sets2.js?v=1';
-import { use, cast as shadow, X0, Y0, SW, SH } from './sets.js?v=1';
-import { sticker, findProps, PROPS, drawProp } from './props.js?v=1';
-import { CAST } from './cast.js?v=1';
+import { drawActor, joints, dims, heart, star, INK, shade } from './actor.js?v=2';
+import { actAt, where, stride, MOODS, smooth, back, lerp, clamp, rnd } from './acting.js?v=2';
+import { SETS } from './sets2.js?v=2';
+import { use, cast as shadow, X0, Y0, SW, SH } from './sets.js?v=2';
+import { sticker, findProps, PROPS, drawProp } from './props.js?v=2';
+import { CAST } from './cast.js?v=2';
 const { sin, cos, PI, abs, max, min, floor, hypot } = Math, TAU = PI * 2;
 export const SIZES = { '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080] };
 export const TXT = '"Baloo Thambi 2", "Noto Sans Tamil", sans-serif', SIGN = 'Coiny, "Baloo Thambi 2", sans-serif';

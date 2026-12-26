@@ -48,8 +48,8 @@ const SHAPE = { E: [.8, .5], H: [.42, .7], U: [.42, -.6], Q: [.78, -.5], a: [.95
 // ---------- the syllable banks
 const banks = {};
 export async function loadBanks(base = 'voices/') {
-  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; const meta = await fetch(base + 'banks.json?v=1').then(r => r.json());
-  await Promise.all(['F', 'M'].map(async k => { const b = await fetch(base + 'bank' + k + '.mp3?v=1').then(r => r.arrayBuffer()), a = await new C(1, VR, VR).decodeAudioData(b); setBank(k, a.getChannelData(0), meta[k]); }));
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; const meta = await fetch(base + 'banks.json?v=2').then(r => r.json());
+  await Promise.all(['F', 'M'].map(async k => { const b = await fetch(base + 'bank' + k + '.mp3?v=2').then(r => r.arrayBuffer()), a = await new C(1, VR, VR).decodeAudioData(b); setBank(k, a.getChannelData(0), meta[k]); }));
 }
 export function setBank(k, x, M) { // a click near the start tells where the sound really begins, whatever the browser added in front
   let i = 0; while (i < x.length && Math.abs(x[i]) < .42) i++; const off = i - M.click; const m = new Map(); for (const [id, pos, len, vo, d] of M.s) { const q = []; let p = 0; for (const v of d) q.push(p += v); m.set(id, { p: pos + off, len, vo, q }); } banks[k] = { x, m };

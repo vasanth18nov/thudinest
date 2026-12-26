@@ -645,5 +645,5 @@ A cartoon studio in the browser: type a few lines, choose who says them, and the
 - `js/export.js`: Full HD MP4 through WebCodecs, using the muxer and the AAC encoder in `/talkies/vendor/`.
 - Links: `#p=<story>` opens a ready story and `#s=<data>` carries a whole story inside the address (compressed, checked by `grow` in `js/studio.js`). Recordings and pictures cannot travel in a link.
 - The current story and up to 14 films are kept in localStorage (`toons-now`, `toons-shelf`); takes, pictures and a voiceover in IndexedDB (`toons`). Nothing is sent to a server.
-- After any change, raise `?v=` everywhere together, because the modules must all load the same copy of each other: `sed -i 's/?v=1/?v=2/g' toons/js/*.js toons/index.html`.
+- After any change, raise `?v=` everywhere together, because the modules must all load the same copy of each other: for example from 2 to 3 with `sed -i 's/?v=2/?v=3/g' toons/js/*.js toons/index.html`.
 - `?debug` exposes `window.__t`; `window.__ready` turns true when the page is open. Fonts: Coiny and Baloo Thambi 2 (SIL Open Font License).

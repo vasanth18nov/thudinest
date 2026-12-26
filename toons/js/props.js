@@ -1,6 +1,6 @@
 // Little pictures that pop up when somebody says the word. Each is drawn around 0,0 and is about 130 units wide.
-import { D, L, R, E, T, use, I, cast } from './sets.js?v=1';
-import { heart, star, shade } from './actor.js?v=1';
+import { D, L, R, E, T, use, I, cast } from './sets.js?v=2';
+import { heart, star, shade } from './actor.js?v=2';
 const { sin, cos, PI } = Math, S = (d, f, w = 6) => D(d, f, w);
 let g; const wheel = (x, y, r) => { E(x, y, r, r, '#2a2140', 5); E(x, y, r * .42, r * .42, '#c9ced9', 3); };
 const face = (x, y, k = 1, c = I) => { E(x - 12 * k, y, 4.5 * k, 5.5 * k, c, 0); E(x + 12 * k, y, 4.5 * k, 5.5 * k, c, 0); L(`M${x - 9 * k} ${y + 11 * k} Q${x} ${y + 20 * k} ${x + 9 * k} ${y + 11 * k}`, 4 * k, c); };
